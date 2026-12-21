@@ -5,6 +5,7 @@ import type { MaintenanceItem, ServiceRecord } from "@carly/domain";
 import { z } from "zod";
 import { validateBody, validateParams } from "../middleware/validate";
 import { AppError } from "../middleware/errorHandler";
+import { requireTimeZone } from "../middleware/requireTimeZone";
 
 type MaintenanceItemDbRow = {
   id: string;
@@ -101,12 +102,21 @@ const itemParamsSchema = z.object({ maintenanceItemId: z.uuid() });
 
 maintenanceItemsRouter.post(
   "/:maintenanceItemId/service-records",
+  requireTimeZone,
   validateParams(itemParamsSchema),
   validateBody(createRecordSchema),
   async (req, res) => {
     const userId = res.locals.userId;
     const { maintenanceItemId } = req.params;
     const { date, notes } = req.body;
+
+    if (date > res.locals.today) {
+      throw new AppError(
+        400,
+        "validation_error",
+        "The date can't be in the future",
+      );
+    }
 
     const result = await pool.query(
       `INSERT INTO service_records (user_id, maintenance_item_id, date, notes)

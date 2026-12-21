@@ -59,7 +59,7 @@ Done once the MVP works, as its own piece of work. What changes:
 
 ## Phase 3
 
-- Push reminders for due-soon and overdue items. A scheduled job on the Node server works out what's due using the shared `domain` package and sends the push.
+- Push reminders for due-soon and overdue items. A scheduled job on the Node server works out what's due using the shared `domain` package and sends the push. The job has no request to read a time zone from, so each user's time zone is saved in their settings; if the device's time zone changes, the app asks whether to update it (so a holiday abroad doesn't move their reminders).
 - iOS home-screen widget showing the next items due. The widget code runs in an isolated runtime with no React hooks, app state or async work, so the app computes a small snapshot (item names and statuses) and hands it to the widget. The status logic stays in the shared `domain` package.
 - Both of these need a development build instead of Expo Go.
 
@@ -107,6 +107,8 @@ Made with Google Stitch (a Google Labs tool). The prompts live in `stitch-prompt
 - Linting: ESLint with Expo's config for the app and `typescript-eslint` for the API and domain package. Rules beyond the defaults: unused imports are removed on `--fix`, type-only imports use `type`, top-level named functions are declarations (`func-style`), and `@carly/domain` is only imported through its entry point. It runs on commit (before Prettier) and in CI.
 - Last done, due date and status are never stored. They are derived by pure functions from the records, the interval and today's date.
 - Due-date logic lives in a shared pure `domain` package, so the app and the server use the same code and it can be tested with no React, Express or database. "Today" is passed in as an argument, never read inside the function, so tests can fix the date. The app gets it with `toDateString(new Date())` from the `domain` package, which formats in local time (never `toISOString()`, which is UTC and gives yesterday's date before 11am in Melbourne).
+- Service dates are calendar dates (Postgres `date`), not instants, so they're never converted between time zones: the 18th stays the 18th wherever it's viewed. Instants (`created_at`, `expires_at`) are `timestamptz`, stored in UTC.
+- The app sends the device's IANA time zone (for example `Australia/Melbourne`) in a `Time-Zone` header on every request, from `apiFetch`. The API's `requireTimeZone` middleware works out the user's today with `toDateString(new Date(), timeZone)` and puts it in `res.locals.today`; a missing or unknown time zone returns 400. Creating a service record rejects dates after that day, so the server's check matches the app's exactly.
 - In the app, only `api/` calls the API, through hooks like `useMaintenanceItems` and `useLogService`. Components never call `fetch` directly.
 - The API validates every request body with a schema library (zod) and returns errors in one consistent shape, `{ error: { code, message } }`.
 - Default items are seeded by the API on a user's first request: it copies `default_maintenance_items` into `maintenance_items` for that user, inserting only the ones missing, so it's safe to repeat.
@@ -154,7 +156,7 @@ Dates are `"YYYY-MM-DD"` strings. The auth endpoints are public. Every other end
 - `POST /auth/refresh`: body `{ refreshToken }`. Returns a new pair of tokens.
 - `POST /auth/logout`: body `{ refreshToken }`. Revokes it.
 - `GET /maintenance-items`: the user's maintenance items, each with its history. Seeds the default items on the first call.
-- `POST /maintenance-items/:maintenanceItemId/service-records`: body `{ date, notes? }` (`date` must be a real `YYYY-MM-DD` date, `notes` at most 500 characters). Adds a record to that item and returns it with 201.
+- `POST /maintenance-items/:maintenanceItemId/service-records`: body `{ date, notes? }` (`date` must be a real `YYYY-MM-DD` date and not after the user's today, `notes` at most 500 characters). Needs a `Time-Zone` header. Adds a record to that item and returns it with 201.
 - `DELETE /service-records/:serviceRecordId`: deletes one record and returns 204.
 
 IDs in the URL are validated as UUIDs, so a malformed ID returns 400 instead of reaching Postgres. Ownership is checked inside the same SQL statement as the insert or delete. A resource that doesn't exist and one that belongs to someone else both return 404, so the API never reveals which IDs exist.

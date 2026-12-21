@@ -28,6 +28,7 @@ export async function apiFetch<T>(
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    "Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
   };
   if (accessToken) {
     headers["Authorization"] = `Bearer ${accessToken}`;
