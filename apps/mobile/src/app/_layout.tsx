@@ -1,3 +1,9 @@
+import {
+  AveriaSansLibre_400Regular,
+  AveriaSansLibre_700Bold,
+} from "@expo-google-fonts/averia-sans-libre";
+import { Mansalva_400Regular } from "@expo-google-fonts/mansalva";
+import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import {
@@ -53,6 +59,16 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [fontsLoaded, fontError] = useFonts({
+    Mansalva_400Regular,
+    AveriaSansLibre_400Regular,
+    AveriaSansLibre_700Bold,
+  });
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <QueryClientProvider client={queryClient}>
