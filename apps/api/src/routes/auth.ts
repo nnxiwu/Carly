@@ -57,7 +57,7 @@ authRouter.post("/login", validateBody(loginSchema), async (req, res) => {
   const result = await pool.query(sql, values);
   const user = result.rows[0];
 
-  const hash = user ? user.password_hash : dummyHash;
+  const hash = user ? user.password_hash : await dummyHash;
   const passwordValid = await verifyPassword(hash, password);
   if (!user || !passwordValid) {
     throw new AppError(401, "invalid_credentials", "Invalid email or password");
