@@ -9,10 +9,11 @@ import {
   type TextInputProps,
 } from "react-native";
 
-type TextFieldProps = TextInputProps & { label: string };
+type TextFieldProps = TextInputProps & { label: string; hint?: string };
 
 export function TextField({
   label,
+  hint,
   secureTextEntry,
   ...inputProps
 }: TextFieldProps) {
@@ -22,9 +23,11 @@ export function TextField({
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
+      {hint && <Text style={styles.hint}>{hint}</Text>}
       <View style={[styles.inputRow, isFocused && styles.inputRowFocused]}>
         <TextInput
           accessibilityLabel={label}
+          accessibilityHint={hint}
           {...inputProps}
           secureTextEntry={secureTextEntry && isHidden}
           style={styles.input}
@@ -53,6 +56,10 @@ const styles = StyleSheet.create({
   label: {
     ...typography.label,
     color: colors.text,
+  },
+  hint: {
+    ...typography.caption,
+    color: colors.textMuted,
   },
   input: {
     flex: 1,

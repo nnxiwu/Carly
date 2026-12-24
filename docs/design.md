@@ -94,7 +94,7 @@ The look is described in `docs/brand.md`, and its values live in `apps/mobile/sr
 
 - The type scale starts from 16, with each step about 1.125 times the last. Form fields must stay at 16 or more, because iPhone Safari zooms in on smaller ones.
 - Shared components are in `apps/mobile/src/components`: `ScreenContainer`, `TextField`, `PrimaryButton`, `ErrorMessage` and `StatusBadge`. They don't set any outside spacing. The screen decides the space between them.
-- Form errors go below the main button, so the button doesn't move when a message appears or disappears.
+- Form errors go above the main button, next to the fields they're about. A message stays until the next result arrives, so the button doesn't jump on every try.
 - The focus outline is drawn on the box around the input, not on the input itself, so it follows the rounded corners and includes the Show/Hide button.
 - Icons come from `expo-symbols`, which needs a name for each platform.
 - Status is never shown by colour alone. Each status also has a text label and an icon.

@@ -4,8 +4,10 @@ import { ErrorMessage } from "@/components/error-message";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenContainer } from "@/components/screen-container";
 import { TextField } from "@/components/text-field";
+import { colors, spacing, typography } from "@/theme/tokens";
 import { Link } from "expo-router";
 import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
 export default function SignIn() {
   const { signIn } = useAuth();
@@ -17,13 +19,12 @@ export default function SignIn() {
   async function handleSubmit() {
     if (isSubmitting) return;
     setIsSubmitting(true);
-    setErrorMessage(null);
     try {
       await signIn(email, password);
     } catch (e) {
       if (e instanceof ApiError) {
-        if (e.code === "invalid_credentials") {
-          setErrorMessage(e.message);
+        if (e.code === "invalid_credentials" || e.code === "validation_error") {
+          setErrorMessage("Invalid email or password");
         } else if (e.code === "network_error") {
           setErrorMessage("Cannot reach the server");
         } else {
@@ -39,27 +40,52 @@ export default function SignIn() {
 
   return (
     <ScreenContainer>
-      <TextField
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        label="Email"
-      />
-      <TextField
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        label="Password"
-      />
-      <PrimaryButton
-        title="Sign in"
-        onPress={handleSubmit}
-        isLoading={isSubmitting}
-      />
-      {errorMessage && <ErrorMessage message={errorMessage} />}
-      <Link href="/register">Create an account</Link>
+      <View style={styles.form}>
+        <Text accessibilityRole="header" style={styles.headline}>
+          Carly
+        </Text>
+        <TextField
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          label="Email"
+        />
+        <TextField
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          label="Password"
+        />
+        {errorMessage && <ErrorMessage message={errorMessage} />}
+        <PrimaryButton
+          title="Sign in"
+          onPress={handleSubmit}
+          isLoading={isSubmitting}
+        />
+        <Link href="/register" style={styles.link}>
+          Create an account
+        </Link>
+      </View>
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  form: {
+    gap: spacing[16],
+    paddingTop: spacing[32],
+  },
+  headline: {
+    ...typography.headline,
+    color: colors.brandText,
+    textAlign: "center",
+  },
+  link: {
+    ...typography.label,
+    color: colors.brandText,
+    textAlign: "center",
+    paddingVertical: spacing[12],
+  },
+});

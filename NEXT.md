@@ -2,17 +2,16 @@
 
 Overwrite this file at the end of every session. Don't append.
 
-Last session: Day 16 done, the design system. `docs/brand.md` describes the look and `apps/mobile/src/theme/tokens.ts` holds the colours, spacing, radius and type scale. The fonts (Mansalva and Averia Sans Libre) load in the root layout. The five shared components are built: `ScreenContainer`, `TextField` (with Show/Hide for passwords), `PrimaryButton` (with a loading state), `ErrorMessage` and `StatusBadge`. Sign in uses the first four, but isn't laid out yet.
+Last session: Day 17 done, the signed-out screens. Sign in, register, and the loading and "Try again" states in the root layout all use the shared components. `TextField` has an optional `hint`, used for the password rule on register. Sign in now shows "Invalid email or password" for a badly formed email too. Also fixed a login bug in the API: an email with no account returned a 500 instead of the usual 401, which revealed which emails have accounts (`dummyHash` wasn't awaited).
 
-Next step: Day 17, the signed-out screens.
+Next step: Day 18, Home.
 
-- Day 17: sign in, register, and the loading and "Try again" states in the root layout. Start with sign in: nothing has any space around it (the password box touches the button), so add a `gap`, a "Carly" headline and a styled link. Done when all four use the shared components and signing in, registering and trying again still work.
 - Day 18: Home. Maintenance items grouped by urgency, logging a service, and history with a delete confirmation that works on web and iPhone. Done when every action still works in the new design.
 - Day 19: tidy up. Remove the Expo template leftovers (old theme files, tabs, Explore screen), run every check, and test the whole app on web. Done when nothing from the template is left and all checks pass.
 
 Decide before building:
 
-- Day 17: how to show drawings such as the car (possibly `react-native-svg`), and whether register gets an "At least 8 characters" hint.
+- Day 18: how to show drawings such as the car and the car parts (possibly `react-native-svg`). The loading spinner is a stand-in for the moving car.
 - Day 18: whether Home gets the timeline, the "nice one!" screen after logging and rows that expand, and whether the date becomes a proper date picker.
 - Day 19: whether to replace the tabs with a plain `Stack`.
 

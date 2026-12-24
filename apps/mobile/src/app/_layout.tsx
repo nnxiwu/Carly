@@ -8,8 +8,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import {
   ActivityIndicator,
-  Button,
-  Text,
+  StyleSheet,
   useColorScheme,
   View,
 } from "react-native";
@@ -17,6 +16,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { AuthProvider, useAuth } from "@/auth/auth-context";
+import { ScreenContainer } from "@/components/screen-container";
+import { colors, spacing } from "@/theme/tokens";
+import { PrimaryButton } from "@/components/primary-button";
+import { ErrorMessage } from "@/components/error-message";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,20 +30,22 @@ function RootNavigator() {
 
   if (status === "loading") {
     return (
-      <View>
-        <ActivityIndicator />
-      </View>
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <ActivityIndicator color={colors.brand} />
+        </View>
+      </ScreenContainer>
     );
   }
 
   if (status === "unreachable") {
     return (
-      <View>
-        <Text>
-          Can't reach the server. Check your connection and try again.
-        </Text>
-        <Button title="Try again" onPress={() => retry()} />
-      </View>
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <ErrorMessage message="Can't reach the server. Check your connection and try again." />
+          <PrimaryButton title="Try again" onPress={() => retry()} />
+        </View>
+      </ScreenContainer>
     );
   }
 
@@ -80,3 +85,11 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  centered: {
+    flex: 1,
+    gap: spacing[16],
+    justifyContent: "center",
+  },
+});

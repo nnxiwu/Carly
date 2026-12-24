@@ -1,8 +1,13 @@
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/auth-context";
+import { ErrorMessage } from "@/components/error-message";
+import { PrimaryButton } from "@/components/primary-button";
+import { ScreenContainer } from "@/components/screen-container";
+import { TextField } from "@/components/text-field";
+import { colors, spacing, typography } from "@/theme/tokens";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Button, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { PASSWORD_MIN_LENGTH } from "@carly/domain";
 
 export default function Register() {
@@ -21,7 +26,6 @@ export default function Register() {
       return;
     }
     setIsSubmitting(true);
-    setErrorMessage(null);
     try {
       await register(email, password);
     } catch (e) {
@@ -46,32 +50,54 @@ export default function Register() {
   }
 
   return (
-    <>
-      <TextInput
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        placeholder="Email"
-      />
-      <TextInput
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        placeholder="Password"
-      />
-      {errorMessage && (
-        <View>
-          <Text>{errorMessage}</Text>
-        </View>
-      )}
-      <Button
-        title="Register"
-        disabled={isSubmitting}
-        onPress={handleSubmit}
-      ></Button>
-      <Link href="/sign-in">Already have an account? Sign in</Link>
-    </>
+    <ScreenContainer>
+      <View style={styles.form}>
+        <Text accessibilityRole="header" style={styles.headline}>
+          Create an account
+        </Text>
+        <TextField
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          label="Email"
+        />
+        <TextField
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          label="Password"
+          hint={`At least ${PASSWORD_MIN_LENGTH} characters`}
+        />
+        {errorMessage && <ErrorMessage message={errorMessage} />}
+        <PrimaryButton
+          title="Register"
+          onPress={handleSubmit}
+          isLoading={isSubmitting}
+        />
+        <Link href="/sign-in" style={styles.link}>
+          Already have an account? Sign in
+        </Link>
+      </View>
+    </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  form: {
+    gap: spacing[16],
+    paddingTop: spacing[32],
+  },
+  headline: {
+    ...typography.headline,
+    color: colors.brandText,
+    textAlign: "center",
+  },
+  link: {
+    ...typography.label,
+    color: colors.brandText,
+    textAlign: "center",
+    paddingVertical: spacing[12],
+  },
+});
