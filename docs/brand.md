@@ -55,7 +55,16 @@ Error messages use `#8E2F2B` with an icon.
 - **Mansalva:** the logo, one headline per screen, short tags and timeline labels.
 - **Averia Sans Libre:** everything else, in Regular (400) and Bold (700).
 
-Never use Mansalva for buttons, form text, errors or full sentences of information. Keep type small, and show importance with weight and colour before size.
+Never use Mansalva for buttons, form text, errors or full sentences of information. Show importance with weight and colour before size.
+
+The type scale starts from 16, and each step is about 1.125 times the last:
+
+- **Headline:** Mansalva, 32
+- **Note:** Mansalva, 20
+- **Title:** Averia Sans Libre Bold, 16
+- **Body:** Averia Sans Libre Regular, 16
+- **Label:** Averia Sans Libre Bold, 14
+- **Caption:** Averia Sans Libre Regular, 13
 
 ## Shape
 

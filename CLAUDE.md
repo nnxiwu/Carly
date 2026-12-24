@@ -12,7 +12,6 @@ This is a learning project. I'm writing the code myself, so:
 - Give one small step at a time. Don't move on until I say I've finished (usually "next").
 - After each step, ask me to explain it back in my own words, then correct or fill in gaps. I may skip this sometimes.
 - Plans are split into days of about one sitting each, with a "done when" for each day.
-- Don't use tables in replies; I read on my phone. Use lists.
 - When we write docs together, ask about anything ambiguous instead of leaving TODOs.
 - At the end of each day, update `NEXT.md` (overwrite it, don't append) and record any new decisions in `docs/design.md`, in the same commit as the code.
 - Never ask me to paste passwords, tokens or the database URL into the chat.

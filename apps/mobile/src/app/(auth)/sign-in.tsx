@@ -1,8 +1,11 @@
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/auth-context";
+import { ErrorMessage } from "@/components/error-message";
+import { PrimaryButton } from "@/components/primary-button";
+import { ScreenContainer } from "@/components/screen-container";
+import { TextField } from "@/components/text-field";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Button, Text, TextInput, View } from "react-native";
 
 export default function SignIn() {
   const { signIn } = useAuth();
@@ -35,32 +38,28 @@ export default function SignIn() {
   }
 
   return (
-    <>
-      <TextInput
+    <ScreenContainer>
+      <TextField
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
-        placeholder="Email"
+        label="Email"
       />
-      <TextInput
+      <TextField
         value={password}
         onChangeText={setPassword}
         secureTextEntry
-        placeholder="Password"
+        label="Password"
       />
-      {errorMessage && (
-        <View>
-          <Text>{errorMessage}</Text>
-        </View>
-      )}
-      <Button
+      <PrimaryButton
         title="Sign in"
-        disabled={isSubmitting}
         onPress={handleSubmit}
-      ></Button>
+        isLoading={isSubmitting}
+      />
+      {errorMessage && <ErrorMessage message={errorMessage} />}
       <Link href="/register">Create an account</Link>
-    </>
+    </ScreenContainer>
   );
 }

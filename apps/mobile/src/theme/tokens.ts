@@ -40,40 +40,41 @@ export const spacing = {
   32: 32,
 } as const;
 
+// scale: 16 base, each step about 1.125 times the last
 export const typography = {
   // one per screen
   headline: {
     fontFamily: "Mansalva_400Regular",
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 32,
+    lineHeight: 40,
   },
   // short tags, timeline labels
   note: {
     fontFamily: "Mansalva_400Regular",
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 20,
+    lineHeight: 28,
   },
   // maintenance item names, buttons
   title: {
     fontFamily: "AveriaSansLibre_700Bold",
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 24,
   },
   body: {
     fontFamily: "AveriaSansLibre_400Regular",
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 24,
   },
   // form labels, links, errors
   label: {
     fontFamily: "AveriaSansLibre_700Bold",
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
   },
   // dates, hints
   caption: {
     fontFamily: "AveriaSansLibre_400Regular",
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
   },
 } as const;

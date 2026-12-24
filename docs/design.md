@@ -42,7 +42,7 @@ Not all of this has to be in the MVP. See the phases below.
 ## Phase 2 (right after the MVP works, in this order)
 
 1. Service visit form: pick a date, tick every item that was done or replaced, add an optional note. The API inserts one record per ticked item in a single transaction, all sharing a `visitId` and the same note. This adds a `visit_id` column to `service_records` in a new migration. Visits are not their own entity, and deleting a record removes only that item's record.
-2. UI design with Google Stitch, then style tokens (a separate step once the unstyled list works; see the UI design section)
+2. UI design: brand guidelines, style tokens and shared components, then styled screens (see the UI design section)
 3. Km-based intervals (adds `km` to `service_records` and `'km'` to the allowed interval types, in a new migration)
 4. Add/edit your own items, and edit a record
 5. API tests for the endpoints
@@ -90,12 +90,13 @@ The look and feel is Phase 2, after the unstyled list works.
 
 ## UI design
 
-Made with Google Stitch (a Google Labs tool). The prompts live in `stitch-prompt.md`.
+The look is described in `docs/brand.md`, and its values live in `apps/mobile/src/theme/tokens.ts`. Google Stitch isn't used (`stitch-prompt.md` is from that earlier plan).
 
-- Direction: friendly and rounded, with light and dark themes that follow the phone setting. No reference app yet.
-- Stitch outputs Figma-compatible designs and HTML/CSS, not React Native. Use it as a visual reference only and don't paste its code into the app.
-- Use text prompts in Standard Mode. Figma export doesn't work for designs generated from images.
-- After picking a design, extract into `theme/tokens.ts`: the light and dark colour palettes (background, surface, text, accent and the four status colours), the font and type scale, corner radii, spacing scale and shadow style. Then rebuild the components in React Native using those tokens.
+- The type scale starts from 16, with each step about 1.125 times the last. Form fields must stay at 16 or more, because iPhone Safari zooms in on smaller ones.
+- Shared components are in `apps/mobile/src/components`: `ScreenContainer`, `TextField`, `PrimaryButton`, `ErrorMessage` and `StatusBadge`. They don't set any outside spacing. The screen decides the space between them.
+- Form errors go below the main button, so the button doesn't move when a message appears or disappears.
+- The focus outline is drawn on the box around the input, not on the input itself, so it follows the rounded corners and includes the Show/Hide button.
+- Icons come from `expo-symbols`, which needs a name for each platform.
 - Status is never shown by colour alone. Each status also has a text label and an icon.
 
 ## Architecture decisions
@@ -312,5 +313,4 @@ These live in the `default_maintenance_items` table, so they're data and can be 
 - The API should store `null` for notes that are empty after trimming; the app already treats an empty string as no notes
 - Clean up old `refresh_tokens` rows (expired or revoked, kept for a short grace period) on a schedule
 - `httpOnly` cookies for the refresh token, if the web version is ever released (needs CSRF protection)
-- Wrap screens in `SafeAreaView` (from `react-native-safe-area-context`) during the design phase
 - Once users can delete or rename items (Phase 2), re-copying the defaults on every `GET /maintenance-items` would bring a deleted default back. Copy only once per user instead, for example by recording that the user has been seeded.

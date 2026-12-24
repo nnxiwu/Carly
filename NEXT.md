@@ -2,9 +2,19 @@
 
 Overwrite this file at the end of every session. Don't append.
 
-Last session: Day 15 done, which completes the MVP's features, plus the server-side future-date check: the app sends a `Time-Zone` header on every request, the `requireTimeZone` middleware works out the user's today, and the create-record route rejects later dates (400). `toDateString(date, timeZone?)` in the domain package takes an optional time zone (via `@date-fns/tz`) and has tests. The home screen logs services (`useLogService`, with a `LogServiceForm` that owns its fields, the "no future dates" check and its own mutation), has a one-tap "Done today" for track-only items, and lists each item's history with delete (`useDeleteServiceRecord`, one `ServiceRecordRow` per record). Both mutations invalidate `MAINTENANCE_ITEMS_KEY`, so the list and statuses update by themselves. Also renamed everything to full domain names: the routes are now `POST /maintenance-items/:maintenanceItemId/service-records` and `DELETE /service-records/:serviceRecordId` (in `routes/serviceRecords.ts`), and the home screen's row is `MaintenanceItemRow`.
+Last session: Day 16 done, the design system. `docs/brand.md` describes the look and `apps/mobile/src/theme/tokens.ts` holds the colours, spacing, radius and type scale. The fonts (Mansalva and Averia Sans Libre) load in the root layout. The five shared components are built: `ScreenContainer`, `TextField` (with Show/Hide for passwords), `PrimaryButton` (with a loading state), `ErrorMessage` and `StatusBadge`. Sign in uses the first four, but isn't laid out yet.
 
-Next step: the design phase (Day 16 onwards): theme tokens, reusable components, and styled sign-in, list and log-service screens (see the Claude Code design prompt from earlier, and `docs/stitch-prompt.md`).
+Next step: Day 17, the signed-out screens.
+
+- Day 17: sign in, register, and the loading and "Try again" states in the root layout. Start with sign in: nothing has any space around it (the password box touches the button), so add a `gap`, a "Carly" headline and a styled link. Done when all four use the shared components and signing in, registering and trying again still work.
+- Day 18: Home. Maintenance items grouped by urgency, logging a service, and history with a delete confirmation that works on web and iPhone. Done when every action still works in the new design.
+- Day 19: tidy up. Remove the Expo template leftovers (old theme files, tabs, Explore screen), run every check, and test the whole app on web. Done when nothing from the template is left and all checks pass.
+
+Decide before building:
+
+- Day 17: how to show drawings such as the car (possibly `react-native-svg`), and whether register gets an "At least 8 characters" hint.
+- Day 18: whether Home gets the timeline, the "nice one!" screen after logging and rows that expand, and whether the date becomes a proper date picker.
+- Day 19: whether to replace the tabs with a plain `Stack`.
 
 Notes:
 
@@ -34,3 +44,7 @@ Notes:
 - Don't split `package-lock.json` between commits by hand. If two installs need separate commits, undo one, commit, then reinstall.
 - Install the VS Code ESLint extension to see lint errors, including custom messages, as you type.
 - Requests to `POST /maintenance-items/:id/service-records` need `-H "Time-Zone: Australia/Melbourne"` when sent with `curl`.
+- `StatusBadge` hasn't been checked on an iPhone yet. Its icons come from Apple's set there, so look at them on Day 18.
+- `npx tsc --noEmit` in `apps/mobile` shows one error, in the template's `app-tabs.web.tsx`. It goes away when the tabs are removed.
+- If web shows "Requiring unknown module" just after adding a file, wait a few seconds and reload.
+- `app.json` still has `userInterfaceStyle: "automatic"`. Change it to `light` during the design phase, since the first version is light only.
