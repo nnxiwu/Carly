@@ -93,10 +93,15 @@ The look and feel is Phase 2, after the unstyled list works.
 The look is described in `docs/brand.md`, and its values live in `apps/mobile/src/theme/tokens.ts`. Google Stitch isn't used (`stitch-prompt.md` is from that earlier plan).
 
 - The type scale starts from 16, with each step about 1.125 times the last. Form fields must stay at 16 or more, because iPhone Safari zooms in on smaller ones.
-- Shared components are in `apps/mobile/src/components`: `ScreenContainer`, `TextField`, `PrimaryButton`, `ErrorMessage` and `StatusBadge`. They don't set any outside spacing. The screen decides the space between them.
+- Shared components are in `apps/mobile/src/components`: `ScreenContainer`, `TextField`, `PrimaryButton`, `SecondaryButton`, `ErrorMessage` and `StatusBadge`. They don't set any outside spacing. The screen decides the space between them.
 - Form errors go above the main button, next to the fields they're about. A message stays until the next result arrives, so the button doesn't jump on every try.
 - The focus outline is drawn on the box around the input, not on the input itself, so it follows the rounded corners and includes the Show/Hide button.
 - Icons come from `expo-symbols`, which needs a name for each platform.
+- Home groups maintenance items by urgency: overdue, due soon, unknown, OK, then track-only ones under "No due date". Empty groups are hidden. The `StatusBadge` is the group's heading, so rows don't repeat it.
+- Forms and confirmations on Home open in a sheet that slides up (React Native's `Modal`), because `Alert` does nothing on web. A sheet closes only when the action succeeds, so an error stays visible.
+- Deleting a service record always asks for confirmation first.
+- `PrimaryButton` is for the main action and has `isLoading`. `SecondaryButton` is for quiet actions and has `disabled`, because it isn't the one doing the work.
+- If a refresh fails, Home keeps showing the list it already has. The error screen only appears when nothing has loaded. For now, a failed refresh isn't mentioned.
 - Status is never shown by colour alone. Each status also has a text label and an icon.
 
 ## Architecture decisions
@@ -309,7 +314,6 @@ These live in the `default_maintenance_items` table, so they're data and can be 
 - Default items that depend on vehicle type (petrol, electric, moped). Needs a `vehicles` table with a type, and a `vehicle_type` on the default list.
 - Offline support
 - Android
-- Design phase: ask for confirmation before deleting a service record (React Native's `Alert` doesn't work on web, so this needs a cross-platform dialog)
 - The API should store `null` for notes that are empty after trimming; the app already treats an empty string as no notes
 - Clean up old `refresh_tokens` rows (expired or revoked, kept for a short grace period) on a schedule
 - `httpOnly` cookies for the refresh token, if the web version is ever released (needs CSRF protection)

@@ -2,18 +2,15 @@
 
 Overwrite this file at the end of every session. Don't append.
 
-Last session: Day 17 done, the signed-out screens. Sign in, register, and the loading and "Try again" states in the root layout all use the shared components. `TextField` has an optional `hint`, used for the password rule on register. Sign in now shows "Invalid email or password" for a badly formed email too. Also fixed a login bug in the API: an email with no account returned a 500 instead of the usual 401, which revealed which emails have accounts (`dummyHash` wasn't awaited).
+Last session: Day 18 done, the core of Home. Maintenance items are grouped by urgency (`groupMaintenanceItems` in the `domain` package) and shown as cards that open to the care note and history. Logging a service and confirming a delete both happen in sheets that slide up. Sign out is in a header at the top. The new `SecondaryButton` is for quiet actions such as Cancel, Delete and Sign out.
 
-Next step: Day 18, Home.
+Next step: Day 19, tidy up. Remove the Expo template leftovers (old theme files, tabs, Explore screen), run every check, and test the whole app on web. Done when nothing from the template is left and all checks pass.
 
-- Day 18: Home. Maintenance items grouped by urgency, logging a service, and history with a delete confirmation that works on web and iPhone. Done when every action still works in the new design.
-- Day 19: tidy up. Remove the Expo template leftovers (old theme files, tabs, Explore screen), run every check, and test the whole app on web. Done when nothing from the template is left and all checks pass.
+- Start with the tabs: on web, the template's tab bar covers Home's header, so "Carly" and Sign out are hidden. The suggestion is a plain `Stack` in `(app)/_layout.tsx`, because there's only one main screen.
 
-Decide before building:
+Put off until after Day 19: drawings and the moving car (the loading spinner is a stand-in), the timeline, the "nice one!" screen after logging, and a proper date picker.
 
-- Day 18: how to show drawings such as the car and the car parts (possibly `react-native-svg`). The loading spinner is a stand-in for the moving car.
-- Day 18: whether Home gets the timeline, the "nice one!" screen after logging and rows that expand, and whether the date becomes a proper date picker.
-- Day 19: whether to replace the tabs with a plain `Stack`.
+Known issue: on iPhone, the log service sheet is a bit jumpy when the keyboard opens. Likely fixes are iPhone's built-in sheet or a keyboard library.
 
 Notes:
 
@@ -37,13 +34,11 @@ Notes:
 - To call a protected route with `curl`, log in with a one-line command that saves the access token in a shell variable (`TOKEN=$(curl ... | sed ...)`), then send `-H "Authorization: Bearer $TOKEN"`. Keep tokens out of chats and commits. A `\` at the end of a line must be the last character, or the command breaks.
 - Only the 401 code `unauthorized` (from `requireAuth`) triggers a refresh. Login and refresh send other codes, so they never trigger one (otherwise a failed refresh would wait for itself forever).
 - To test token expiry, set `ACCESS_TOKEN_SECONDS` in `apps/api/src/auth/tokens.ts` to 10. Never commit that.
-- The sign-out button on the home screen is temporary. It moves when the real screens are designed.
 - ESLint: `apps/mobile/eslint.config.js` (Expo's config) for the app, and the root `eslint.config.js` for `apps/api` and `packages/domain`. Both remove unused imports on `--fix`, require `type` on type-only imports, prefer function declarations (`func-style`), and block deep imports like `@carly/domain/src/status`. lint-staged runs ESLint then Prettier on commit (`--concurrent false` keeps them in order), and CI lints both halves.
 - Install app packages from inside `apps/mobile` with `npx expo install`. Run from the repo root, it adds them to the root `package.json` instead.
 - Don't split `package-lock.json` between commits by hand. If two installs need separate commits, undo one, commit, then reinstall.
 - Install the VS Code ESLint extension to see lint errors, including custom messages, as you type.
 - Requests to `POST /maintenance-items/:id/service-records` need `-H "Time-Zone: Australia/Melbourne"` when sent with `curl`.
-- `StatusBadge` hasn't been checked on an iPhone yet. Its icons come from Apple's set there, so look at them on Day 18.
 - `npx tsc --noEmit` in `apps/mobile` shows one error, in the template's `app-tabs.web.tsx`. It goes away when the tabs are removed.
 - If web shows "Requiring unknown module" just after adding a file, wait a few seconds and reload.
 - `app.json` still has `userInterfaceStyle: "automatic"`. Change it to `light` during the design phase, since the first version is light only.

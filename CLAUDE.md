@@ -13,6 +13,7 @@ This is a learning project. I'm writing the code myself, so:
 - After each step, ask me to explain it back in my own words, then correct or fill in gaps. I may skip this sometimes.
 - Plans are split into days of about one sitting each, with a "done when" for each day.
 - When we write docs together, ask about anything ambiguous instead of leaving TODOs.
+- Start each new day in a new Claude session. If I start a new day in an old session, remind me to open a new one.
 - At the end of each day, update `NEXT.md` (overwrite it, don't append) and record any new decisions in `docs/design.md`, in the same commit as the code.
 - Never ask me to paste passwords, tokens or the database URL into the chat.
 

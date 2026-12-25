@@ -1,4 +1,9 @@
-import { getDueDate, getLastDone, getStatus } from "./status";
+import {
+  getDueDate,
+  getLastDone,
+  getStatus,
+  groupMaintenanceItems,
+} from "./status";
 import type { IntervalRule, MaintenanceItem } from "./types";
 
 function makeMaintenanceItem(
@@ -108,5 +113,19 @@ describe("getStatus", () => {
 
   it("is overdue well after the due date", () => {
     expect(getStatus(maintenanceItem, "2027-06-01")).toBe("overdue");
+  });
+});
+
+describe("groupMaintenanceItems", () => {
+  it("puts the most urgent group first and leaves out empty groups", () => {
+    const fuel = makeMaintenanceItem(trackOnly);
+    const ok = makeMaintenanceItem(every12Months, ["2026-12-01"]);
+    const overdue = makeMaintenanceItem(every12Months, ["2025-12-20"]);
+
+    expect(groupMaintenanceItems([fuel, ok, overdue], "2026-12-21")).toEqual([
+      { status: "overdue", data: [overdue] },
+      { status: "ok", data: [ok] },
+      { status: null, data: [fuel] },
+    ]);
   });
 });

@@ -1,19 +1,20 @@
 import {
   ActivityIndicator,
-  Button,
-  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  SectionList,
+  StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/auth-context";
 import { useMaintenanceItems } from "@/api/use-maintenance-items";
 import {
   getDueDate,
   getLastDone,
-  getStatus,
+  groupMaintenanceItems,
   type MaintenanceItem,
   type ServiceRecord,
   toDateString,
@@ -21,6 +22,14 @@ import {
 import { useLogService } from "@/api/use-log-service";
 import { useState } from "react";
 import { useDeleteServiceRecord } from "@/api/use-delete-service-record";
+import { ErrorMessage } from "@/components/error-message";
+import { PrimaryButton } from "@/components/primary-button";
+import { ScreenContainer } from "@/components/screen-container";
+import { SecondaryButton } from "@/components/secondary-button";
+import { StatusBadge } from "@/components/status-badge";
+import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { SymbolView } from "expo-symbols";
+import { TextField } from "@/components/text-field";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -29,31 +38,62 @@ export default function HomeScreen() {
   const today = toDateString(new Date());
 
   if (isPending) {
-    return <ActivityIndicator></ActivityIndicator>;
+    return (
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <ActivityIndicator color={colors.brand} />
+        </View>
+      </ScreenContainer>
+    );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
-      <SafeAreaView>
-        <Text>Couldn't load your items.</Text>
-        <Button title="Try again" onPress={() => refetch()}></Button>
-      </SafeAreaView>
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <ErrorMessage message="Couldn't load your items. Please try again." />
+          <PrimaryButton
+            title="Try again"
+            onPress={() => refetch()}
+            isLoading={isRefetching}
+          />
+        </View>
+      </ScreenContainer>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <FlatList
-        data={data}
+    <ScreenContainer>
+      <View style={styles.header}>
+        <Text style={styles.headline} accessibilityRole="header">
+          Carly
+        </Text>
+        <SecondaryButton title="Sign out" onPress={() => signOut()} />
+      </View>
+      <SectionList
+        sections={groupMaintenanceItems(data, today)}
         keyExtractor={(maintenanceItem) => maintenanceItem.id}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) => (
+          <View
+            accessible
+            accessibilityRole="header"
+            style={styles.groupHeader}
+          >
+            {section.status ? (
+              <StatusBadge status={section.status} />
+            ) : (
+              <Text style={styles.noDueDate}>No due date</Text>
+            )}
+          </View>
+        )}
         renderItem={({ item }) => (
           <MaintenanceItemRow maintenanceItem={item} today={today} />
         )}
         onRefresh={refetch}
         refreshing={isRefetching}
       />
-      <Button title="Sign out" onPress={() => signOut()} />
-    </SafeAreaView>
+    </ScreenContainer>
   );
 }
 
@@ -64,12 +104,12 @@ function MaintenanceItemRow({
   maintenanceItem: MaintenanceItem;
   today: string;
 }) {
-  const status = getStatus(maintenanceItem, today);
   const dueDate = getDueDate(maintenanceItem);
   const lastDone = getLastDone(maintenanceItem);
 
   const logService = useLogService();
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isLogSheetOpen, setIsLogSheetOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   function handleDoneToday() {
     logService.mutate({ maintenanceItemId: maintenanceItem.id, date: today });
@@ -78,50 +118,93 @@ function MaintenanceItemRow({
   let action;
   if (maintenanceItem.interval.type === "none") {
     action = (
-      <Button
+      <PrimaryButton
         title="Done today"
-        disabled={logService.isPending}
+        isLoading={logService.isPending}
         onPress={handleDoneToday}
       />
     );
-  } else if (isFormOpen) {
+  } else {
     action = (
-      <LogServiceForm
-        maintenanceItemId={maintenanceItem.id}
-        today={today}
-        onClose={() => setIsFormOpen(false)}
+      <PrimaryButton
+        title="Log service"
+        onPress={() => setIsLogSheetOpen(true)}
       />
     );
-  } else {
-    action = <Button title="Log service" onPress={() => setIsFormOpen(true)} />;
   }
 
   return (
-    <View style={{ marginBottom: 16 }}>
-      <Text>{maintenanceItem.name}</Text>
-      {status && <Text>Status: {status}</Text>}
-      {dueDate && <Text>Due date: {dueDate}</Text>}
-      <Text>Last done: {lastDone ?? "Never"}</Text>
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={isExpanded}
+        onPress={() => setIsExpanded(!isExpanded)}
+        style={styles.cardHeader}
+      >
+        <View style={styles.cardText}>
+          <Text style={styles.name}>{maintenanceItem.name}</Text>
+          {dueDate && <Text style={styles.caption}>Due date: {dueDate}</Text>}
+          <Text style={styles.caption}>Last done: {lastDone ?? "Never"}</Text>
+        </View>
+        <SymbolView
+          name={
+            isExpanded
+              ? {
+                  ios: "chevron.up",
+                  android: "expand_less",
+                  web: "expand_less",
+                }
+              : {
+                  ios: "chevron.down",
+                  android: "expand_more",
+                  web: "expand_more",
+                }
+          }
+          size={20}
+          tintColor={colors.textMuted}
+        />
+      </Pressable>
       {action}
       {logService.error && (
-        <Text>There has been an error. Please try again</Text>
+        <ErrorMessage message="There has been an error. Please try again" />
       )}
-      {maintenanceItem.history.map((serviceRecord) => (
-        <ServiceRecordRow
-          key={serviceRecord.id}
-          serviceRecord={serviceRecord}
-        />
-      ))}
+      <Modal
+        visible={isLogSheetOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsLogSheetOpen(false)}
+      >
+        <KeyboardAvoidingView behavior="padding" style={styles.sheetBackdrop}>
+          <LogServiceForm
+            maintenanceItem={maintenanceItem}
+            today={today}
+            onClose={() => setIsLogSheetOpen(false)}
+          />
+        </KeyboardAvoidingView>
+      </Modal>
+      {isExpanded && (
+        <View style={styles.details}>
+          {maintenanceItem.careNote && (
+            <Text style={styles.body}>{maintenanceItem.careNote}</Text>
+          )}
+          {maintenanceItem.history.map((serviceRecord) => (
+            <ServiceRecordRow
+              key={serviceRecord.id}
+              serviceRecord={serviceRecord}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 }
 
 function LogServiceForm({
-  maintenanceItemId,
+  maintenanceItem,
   today,
   onClose,
 }: {
-  maintenanceItemId: string;
+  maintenanceItem: MaintenanceItem;
   today: string;
   onClose: () => void;
 }) {
@@ -137,57 +220,174 @@ function LogServiceForm({
     }
     setFormError(null);
     logService.mutate(
-      { maintenanceItemId, date, notes: notes || undefined },
+      {
+        maintenanceItemId: maintenanceItem.id,
+        date,
+        notes: notes || undefined,
+      },
       { onSuccess: onClose },
     );
   }
 
   return (
-    <View>
-      <TextInput
+    <View style={styles.sheet}>
+      <Text style={styles.name}>{maintenanceItem.name}</Text>
+      <TextField
         value={date}
         onChangeText={setDate}
-        placeholder="YYYY-MM-DD"
+        label="Date"
+        hint="YYYY-MM-DD"
         autoCapitalize="none"
       />
-      <TextInput value={notes} onChangeText={setNotes} placeholder="Notes" />
-      <Button
+      <TextField value={notes} onChangeText={setNotes} label="Notes" />
+      {formError && <ErrorMessage message={formError} />}
+      {logService.error && (
+        <ErrorMessage message="There has been an error. Please try again" />
+      )}
+      <PrimaryButton
         title="Save"
-        disabled={logService.isPending}
+        isLoading={logService.isPending}
         onPress={handleSave}
       />
-      <Button
+      <SecondaryButton
         title="Cancel"
         disabled={logService.isPending}
         onPress={onClose}
       />
-      {formError && <Text>{formError}</Text>}
-      {logService.error && (
-        <Text>There has been an error. Please try again</Text>
-      )}
     </View>
   );
 }
 
 function ServiceRecordRow({ serviceRecord }: { serviceRecord: ServiceRecord }) {
   const deleteServiceRecord = useDeleteServiceRecord();
+  const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
 
   function handleDelete() {
-    deleteServiceRecord.mutate({ serviceRecordId: serviceRecord.id });
+    deleteServiceRecord.mutate(
+      { serviceRecordId: serviceRecord.id },
+      { onSuccess: () => setIsDeleteSheetOpen(false) },
+    );
   }
 
   return (
-    <View>
-      <Text>{serviceRecord.date}</Text>
-      {serviceRecord.notes ? <Text>{serviceRecord.notes}</Text> : null}
-      <Button
+    <View style={styles.serviceRecord}>
+      <View style={styles.cardText}>
+        <Text style={styles.body}>{serviceRecord.date}</Text>
+        {serviceRecord.notes ? (
+          <Text style={styles.caption}>{serviceRecord.notes}</Text>
+        ) : null}
+      </View>
+      <SecondaryButton
         title="Delete"
-        onPress={handleDelete}
-        disabled={deleteServiceRecord.isPending}
+        accessibilityLabel={`Delete service from ${serviceRecord.date}`}
+        onPress={() => setIsDeleteSheetOpen(true)}
       />
-      {deleteServiceRecord.error && (
-        <Text>Couldn't delete this record. Please try again.</Text>
-      )}
+      <Modal
+        visible={isDeleteSheetOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsDeleteSheetOpen(false)}
+      >
+        <View style={styles.sheetBackdrop}>
+          <View style={styles.sheet}>
+            <Text style={styles.name}>Delete this service?</Text>
+            <Text style={styles.body}>
+              {serviceRecord.date}. This can't be undone.
+            </Text>
+            {deleteServiceRecord.error && (
+              <ErrorMessage message="Couldn't delete this service. Please try again." />
+            )}
+            <PrimaryButton
+              title="Delete"
+              isLoading={deleteServiceRecord.isPending}
+              onPress={handleDelete}
+            />
+            <SecondaryButton
+              title="Cancel"
+              disabled={deleteServiceRecord.isPending}
+              onPress={() => setIsDeleteSheetOpen(false)}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  centered: {
+    flex: 1,
+    gap: spacing[16],
+    justifyContent: "center",
+  },
+  groupHeader: {
+    marginTop: spacing[24],
+    marginBottom: spacing[8],
+  },
+  noDueDate: {
+    ...typography.label,
+    color: colors.textMuted,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius[14],
+    padding: spacing[16],
+    marginBottom: spacing[12],
+    gap: spacing[12],
+  },
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[12],
+  },
+  cardText: {
+    flex: 1,
+  },
+  name: {
+    ...typography.title,
+    color: colors.text,
+  },
+  caption: {
+    ...typography.caption,
+    color: colors.textMuted,
+  },
+  details: {
+    gap: spacing[12],
+    paddingTop: spacing[12],
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+  },
+  body: {
+    ...typography.body,
+    color: colors.text,
+  },
+  serviceRecord: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[12],
+  },
+  sheetBackdrop: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(34, 28, 26, 0.4)",
+  },
+  sheet: {
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radius[14],
+    borderTopRightRadius: radius[14],
+    padding: spacing[24],
+    paddingBottom: spacing[32] * 2,
+    marginBottom: -spacing[32],
+    gap: spacing[16],
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: spacing[8],
+  },
+  headline: {
+    ...typography.headline,
+    color: colors.brandText,
+  },
+});

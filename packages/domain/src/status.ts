@@ -51,3 +51,17 @@ export function getStatus(
       return "ok";
   }
 }
+
+const GROUP_ORDER = ["overdue", "due-soon", "unknown", "ok", null] as const;
+
+export function groupMaintenanceItems(
+  maintenanceItems: MaintenanceItem[],
+  today: string,
+) {
+  return GROUP_ORDER.map((status) => ({
+    status,
+    data: maintenanceItems.filter(
+      (maintenanceItem) => getStatus(maintenanceItem, today) === status,
+    ),
+  })).filter((group) => group.data.length > 0);
+}
