@@ -100,6 +100,9 @@ The look is described in `docs/brand.md`, and its values live in `apps/mobile/sr
 - Home groups maintenance items by urgency: overdue, due soon, unknown, OK, then track-only ones under "No due date". Empty groups are hidden. The `StatusBadge` is the group's heading, so rows don't repeat it.
 - Forms and confirmations on Home open in a sheet that slides up (React Native's `Modal`), because `Alert` does nothing on web. A sheet closes only when the action succeeds, so an error stays visible.
 - Deleting a service record always asks for confirmation first.
+- Timeline (designed, not built yet): one hand-drawn line with four stops, Now and the next three months, with item names stacked under the month they're due. "Now" holds anything overdue or due by the end of this month, and its dot is filled when something is overdue. Items due later or never logged only show in the lists. It replaces the full year, which got crowded. The names need a text style smaller than `note`, at about 13, or they run into each other.
+- Item details (designed, not built yet): tapping an item opens a sheet instead of expanding its card. It has the drawing, name, status and due date, then the care note, past services in their own panel with a bin icon for delete, and "Log service". The middle scrolls when it's long, so "Log service" stays at the bottom.
+- Care notes can be any length. The sheet shows two lines, and tapping the note opens the rest. A note that fits in two lines has no arrow.
 - `PrimaryButton` is for the main action and has `isLoading`. `SecondaryButton` is for quiet actions and has `disabled`, because it isn't the one doing the work.
 - If a refresh fails, Home keeps showing the list it already has. The error screen only appears when nothing has loaded. For now, a failed refresh isn't mentioned.
 - Status is never shown by colour alone. Each status also has a text label and an icon.
@@ -307,11 +310,6 @@ Intervals for wear items are rough placeholders, not researched values, since re
 - Fuel: track-only (no interval)
 
 These live in the `default_maintenance_items` table, so they're data and can be changed without touching the code structure.
-
-## Open questions
-
-- How the timeline looks. The designed full year gets crowded, so it's being redesigned, possibly as about three months with items stacked vertically.
-- Where an item's care note, past services and delete go. The design doesn't show them yet.
 
 ## Later
 

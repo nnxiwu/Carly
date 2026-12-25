@@ -9,7 +9,7 @@ Next step: Day 21, install the app on the phone for free. Set the app's name and
 - A free install stops opening after 7 days and has to be reinstalled. The paid Apple Developer Program waits until push reminders.
 - Try `npx expo run:ios --device --configuration Release` from `apps/mobile`. Not tested with a free account yet.
 - After that, two days on matching the app to the design (https://claude.ai/artifact/HSqKGdnWBm1jYUuzzRwyf1), before any new features. App only, no API changes. This includes a proper date picker.
-- Before Day 23, redesign the timeline and design the item details (care note, past services, delete). The design doesn't cover them properly yet.
+- The timeline and item details are designed now (see "UI design" in `docs/design.md`), so nothing is left to design before Day 23.
 
 Put off until later: the car condition widget, which isn't in the design.
 
