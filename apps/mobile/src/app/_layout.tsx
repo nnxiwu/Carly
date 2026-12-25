@@ -4,17 +4,12 @@ import {
 } from "@expo-google-fonts/averia-sans-libre";
 import { Mansalva_400Regular } from "@expo-google-fonts/mansalva";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import {
-  ActivityIndicator,
-  StyleSheet,
-  useColorScheme,
-  View,
-} from "react-native";
+import { useEffect } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { colors, spacing } from "@/theme/tokens";
@@ -63,26 +58,31 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [fontsLoaded, fontError] = useFonts({
     Mansalva_400Regular,
     AveriaSansLibre_400Regular,
     AveriaSansLibre_700Bold,
   });
 
-  if (!fontsLoaded && !fontError) {
+  // If the fonts fail to load, carry on with the system font.
+  const isReady = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (isReady) {
+      SplashScreen.hide();
+    }
+  }, [isReady]);
+
+  if (!isReady) {
     return null;
   }
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <QueryClientProvider client={queryClient}>
-        <AnimatedSplashOverlay />
-        <AuthProvider>
-          <RootNavigator />
-        </AuthProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
 

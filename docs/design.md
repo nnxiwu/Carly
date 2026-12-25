@@ -125,7 +125,8 @@ The look is described in `docs/brand.md`, and its values live in `apps/mobile/sr
 - Styling: React Native `StyleSheet` with a TypeScript tokens file (colours, spacing, type scale) in `apps/mobile/src/theme/tokens.ts`. It replaces the Expo template's theme files. The look itself is described in `docs/brand.md`.
 - The first version is light mode only. Colour tokens are named by their job (`background`, `onBrand`), not their look, so dark mode can be added by giving each job a second value. Two jobs that share a colour today still get separate names if they would differ in dark mode. Spacing and radius tokens are named by size (`spacing[8]`, `radius[14]`), because they're reused in many places and don't change with the mode.
 - The app reads the API address from `EXPO_PUBLIC_API_URL` (set in `apps/mobile/.env`, with `.env.example` committed). The value is baked in when Expo starts, so restart with `npx expo start --clear` after changing it. On a phone, it must be the computer's Wi-Fi address, not localhost.
-- Screens are protected with Expo Router's protected routes (`Stack.Protected`) in the root layout, guarded by the auth status. The signed-in screens are the `(app)` group, which has its own layout (the tabs). The signed-out screens live in the `(auth)` folder, which has no layout, and are protected by name (`(auth)/sign-in`, `(auth)/register`). A guard must always lead to a real screen, never a bare group: a group has no address, so redirecting to it gives a 404 on web.
+- Screens are protected with Expo Router's protected routes (`Stack.Protected`) in the root layout, guarded by the auth status. The signed-in screens are the `(app)` group, which has its own layout (a plain `Stack`, with no tabs because Home is the only main screen). The signed-out screens live in the `(auth)` folder, which has no layout, and are protected by name (`(auth)/sign-in`, `(auth)/register`). A guard must always lead to a real screen, never a bare group: a group has no address, so redirecting to it gives a 404 on web.
+- The launch screen stays up until the fonts have loaded or failed, then `RootLayout` hides it with `SplashScreen.hide()`. If the fonts fail, the app carries on with the system font.
 - File names: kebab-case in `apps/mobile` (following the Expo template), camelCase in `apps/api` and `packages/domain`. Exported names keep their usual casing (`AuthProvider`, `useAuth`).
 
 ## Authentication (hand-built, then swapped)
@@ -264,7 +265,7 @@ apps/
   mobile/        Expo app
     src/
       app/           Expo Router screens (thin: they compose components)
-        (app)/         signed-in screens and the tab layout
+        (app)/         signed-in screens and their layout
         (auth)/        sign-in and register screens
       auth/          AuthProvider: auth status, sign-in, sign-out, restoring the session
       api/           API client, access-token holder, refresh-token storage, TanStack Query hooks

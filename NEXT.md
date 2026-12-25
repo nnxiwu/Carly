@@ -2,13 +2,14 @@
 
 Overwrite this file at the end of every session. Don't append.
 
-Last session: Day 18 done, the core of Home. Maintenance items are grouped by urgency (`groupMaintenanceItems` in the `domain` package) and shown as cards that open to the care note and history. Logging a service and confirming a delete both happen in sheets that slide up. Sign out is in a header at the top. The new `SecondaryButton` is for quiet actions such as Cancel, Delete and Sign out.
+Last session: Day 19 done, the tidy up. The Expo template's tabs, Explore screen, theme files, splash animation and spare images are gone. The signed-in screens use a plain `Stack`, the root layout hides the launch screen once the fonts are ready, and the app is set to light mode only.
 
-Next step: Day 19, tidy up. Remove the Expo template leftovers (old theme files, tabs, Explore screen), run every check, and test the whole app on web. Done when nothing from the template is left and all checks pass.
+Next step: Day 20, host the API. Pick a host, add a production start command, and set the secrets there. Done when the app signs in with the API stopped on the laptop.
 
-- Start with the tabs: on web, the template's tab bar covers Home's header, so "Carly" and Sign out are hidden. The suggestion is a plain `Stack` in `(app)/_layout.tsx`, because there's only one main screen.
+- First decision: where to host the API.
+- The app's icon, launch screen and name are still Expo's. They change on Day 21, when the app is installed on the phone.
 
-Put off until after Day 19: drawings and the moving car (the loading spinner is a stand-in), the timeline, the "nice one!" screen after logging, and a proper date picker.
+Put off until later: drawings and the moving car (the loading spinner is a stand-in), the timeline, the "nice one!" screen after logging, and a proper date picker.
 
 Known issue: on iPhone, the log service sheet is a bit jumpy when the keyboard opens. Likely fixes are iPhone's built-in sheet or a keyboard library.
 
@@ -39,6 +40,4 @@ Notes:
 - Don't split `package-lock.json` between commits by hand. If two installs need separate commits, undo one, commit, then reinstall.
 - Install the VS Code ESLint extension to see lint errors, including custom messages, as you type.
 - Requests to `POST /maintenance-items/:id/service-records` need `-H "Time-Zone: Australia/Melbourne"` when sent with `curl`.
-- `npx tsc --noEmit` in `apps/mobile` shows one error, in the template's `app-tabs.web.tsx`. It goes away when the tabs are removed.
 - If web shows "Requiring unknown module" just after adding a file, wait a few seconds and reload.
-- `app.json` still has `userInterfaceStyle: "automatic"`. Change it to `light` during the design phase, since the first version is light only.
