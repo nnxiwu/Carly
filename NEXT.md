@@ -2,14 +2,16 @@
 
 Overwrite this file at the end of every session. Don't append.
 
-Last session: Day 19 done, the tidy up. The Expo template's tabs, Explore screen, theme files, splash animation and spare images are gone. The signed-in screens use a plain `Stack`, the root layout hides the launch screen once the fonts are ready, and the app is set to light mode only.
+Last session: Day 20 done, the API is hosted on Render (the address is in the Render dashboard and `apps/mobile/.env`). It has a production start command, its own secrets in Render, and the app signs in with the API stopped on the laptop.
 
-Next step: Day 20, host the API. Pick a host, add a production start command, and set the secrets there. Done when the app signs in with the API stopped on the laptop.
+Next step: Day 21, install the app on the phone for free. Set the app's name and bundle ID, then install a release build with Xcode, a cable and a free Apple account. Done when it works on the phone with the laptop closed.
 
-- First decision: where to host the API.
-- The app's icon, launch screen and name are still Expo's. They change on Day 21, when the app is installed on the phone.
+- A free install stops opening after 7 days and has to be reinstalled. The paid Apple Developer Program waits until push reminders.
+- Try `npx expo run:ios --device --configuration Release` from `apps/mobile`. Not tested with a free account yet.
+- After that, two days on matching the app to the design (https://claude.ai/artifact/HSqKGdnWBm1jYUuzzRwyf1), before any new features. App only, no API changes. This includes a proper date picker.
+- Before Day 23, redesign the timeline and design the item details (care note, past services, delete). The design doesn't cover them properly yet.
 
-Put off until later: drawings and the moving car (the loading spinner is a stand-in), the timeline, the "nice one!" screen after logging, and a proper date picker.
+Put off until later: the car condition widget, which isn't in the design.
 
 Known issue: on iPhone, the log service sheet is a bit jumpy when the keyboard opens. Likely fixes are iPhone's built-in sheet or a keyboard library.
 
@@ -20,11 +22,14 @@ Notes:
 - The Supabase CLI targets a local database by default. Always pass `--remote`, for example `npx supabase db push --remote`.
 - The database is in Seoul (the "asia-pacific" group picked it). Moving it later means export and import.
 - `tsx` runs the API but doesn't check types. The pre-push hook runs `npm run typecheck` for the API and the domain tests; CI checks formatting, types and tests.
+- Render redeploys the API on every push to `main`. The free version sleeps after 15 minutes without requests, and the next request wakes it, which takes about a minute. Logs and secrets are in the Render dashboard.
+- The hosted API and the laptop's API use the same database, so test data shows up in both.
+- To work on the API locally, set `EXPO_PUBLIC_API_URL` back to the laptop's address and restart Expo with `--clear`.
 - Start the API in its own terminal with `npm run dev -w @carly/api`, from the repo root. It runs on port 3000 (stop the other Next.js project first). `.env` is only read at startup.
 - Start the app from `apps/mobile` with `npx expo start`, then press `w` for the web version. After editing `apps/mobile/.env`, restart with `npx expo start --clear`, since `EXPO_PUBLIC_API_URL` is baked in at startup.
 - The API's CORS setting only allows `http://localhost:8081`. If Expo starts on another port, every call from the browser fails.
 - Paths passed to `apiFetch` must start with `/` (`"/auth/refresh"`), because the client glues them straight onto the base URL.
-- On a real iPhone, `localhost` means the phone itself. The app needs your computer's address on the Wi-Fi network (for example `http://192.168.x.x:3000`). The iPhone hotspot doesn't give the laptop a usable address, so test on a normal Wi-Fi network.
+- On a real iPhone, `localhost` means the phone itself. When using the laptop's API, the app needs your computer's address on the Wi-Fi network (for example `http://192.168.x.x:3000`). The iPhone hotspot doesn't give the laptop a usable address, so test on a normal Wi-Fi network.
 - To get back to signed out on web without the button, delete `carly.refreshToken` in DevTools (Application, then Local Storage).
 - Protected routes must lead to real screens, not a bare group. The `(auth)` screens are listed by name in the root layout for that reason.
 - Each login creates its own row in `refresh_tokens`, so logging out on one device doesn't affect the others.

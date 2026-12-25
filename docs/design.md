@@ -107,7 +107,8 @@ The look is described in `docs/brand.md`, and its values live in `apps/mobile/sr
 ## Architecture decisions
 
 - Three pieces: the Expo (React Native, TypeScript) app, a Node.js + Express API (TypeScript), and Supabase Postgres for data. The app never talks to Supabase directly. All data goes through the Express API.
-- The MVP app runs in Expo Go on your iPhone. Switch to a development build when starting Phase 3 (widgets need one).
+- The app is developed in Expo Go. For everyday use, it's installed on the iPhone with Xcode and a free Apple account, which has to be repeated every 7 days. The paid Apple Developer Program waits until push reminders, which need it. Phase 3 also needs a development build (widgets don't work in Expo Go).
+- The App Store release comes after Phase 3.
 - Server state in the app (maintenance items and records) is managed with TanStack Query. UI state (which row is expanded, form inputs) is plain React state. There is no global store.
 - The TanStack Query cache is cleared on sign-out and when the session expires, so the next user on the device never sees the previous user's data. Its provider sits outside `AuthProvider` so auth can reach the client.
 - Linting: ESLint with Expo's config for the app and `typescript-eslint` for the API and domain package. Rules beyond the defaults: unused imports are removed on `--fix`, type-only imports use `type`, top-level named functions are declarations (`func-style`), and `@carly/domain` is only imported through its entry point. It runs on commit (before Prettier) and in CI.
@@ -124,7 +125,10 @@ The look is described in `docs/brand.md`, and its values live in `apps/mobile/sr
 - Testing: Jest (Expo's default) for the pure functions only. No API or component tests in the MVP.
 - Styling: React Native `StyleSheet` with a TypeScript tokens file (colours, spacing, type scale) in `apps/mobile/src/theme/tokens.ts`. It replaces the Expo template's theme files. The look itself is described in `docs/brand.md`.
 - The first version is light mode only. Colour tokens are named by their job (`background`, `onBrand`), not their look, so dark mode can be added by giving each job a second value. Two jobs that share a colour today still get separate names if they would differ in dark mode. Spacing and radius tokens are named by size (`spacing[8]`, `radius[14]`), because they're reused in many places and don't change with the mode.
-- The app reads the API address from `EXPO_PUBLIC_API_URL` (set in `apps/mobile/.env`, with `.env.example` committed). The value is baked in when Expo starts, so restart with `npx expo start --clear` after changing it. On a phone, it must be the computer's Wi-Fi address, not localhost.
+- The app reads the API address from `EXPO_PUBLIC_API_URL` (set in `apps/mobile/.env`, with `.env.example` committed). The value is baked in when Expo starts, so restart with `npx expo start --clear` after changing it. It's normally the hosted API's address. To use the laptop's API from a phone, it must be the computer's Wi-Fi address, not localhost.
+- The API is hosted on Render's free version in Singapore (close to the database in Seoul), deployed from `main`. Render was chosen over AWS and Fly.io because it needs the least setup. The free version sleeps when idle, so the first request can take about a minute. The $7 a month version doesn't sleep, if that gets annoying.
+- In production the API runs its TypeScript directly with `tsx` (`npm start -w @carly/api`), with no build step, because `@carly/domain` is used as `.ts` source. That's why `tsx` is a regular dependency. The Node version is set by `engines` in the root `package.json`.
+- Production has its own `JWT_ACCESS_SECRET`, set in Render, but shares its database with development.
 - Screens are protected with Expo Router's protected routes (`Stack.Protected`) in the root layout, guarded by the auth status. The signed-in screens are the `(app)` group, which has its own layout (a plain `Stack`, with no tabs because Home is the only main screen). The signed-out screens live in the `(auth)` folder, which has no layout, and are protected by name (`(auth)/sign-in`, `(auth)/register`). A guard must always lead to a real screen, never a bare group: a group has no address, so redirecting to it gives a 404 on web.
 - The launch screen stays up until the fonts have loaded or failed, then `RootLayout` hides it with `SplashScreen.hide()`. If the fonts fail, the app carries on with the system font.
 - File names: kebab-case in `apps/mobile` (following the Expo template), camelCase in `apps/api` and `packages/domain`. Exported names keep their usual casing (`AuthProvider`, `useAuth`).
@@ -306,8 +310,8 @@ These live in the `default_maintenance_items` table, so they're data and can be 
 
 ## Open questions
 
-- Where the Express API is hosted. Decide before the app needs to reach it from outside your laptop.
-- How to install the app on your iPhone once Expo Go isn't enough (development build). Decide at the start of Phase 3.
+- How the timeline looks. The designed full year gets crowded, so it's being redesigned, possibly as about three months with items stacked vertically.
+- Where an item's care note, past services and delete go. The design doesn't show them yet.
 
 ## Later
 
