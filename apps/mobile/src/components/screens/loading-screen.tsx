@@ -11,7 +11,7 @@ export function LoadingScreen() {
     <View accessible accessibilityLabel="loading" style={styles.container}>
       <View style={styles.scene}>
         <Animated.View style={!isReducedMotion ? animations.bounce : undefined}>
-          <CarIcon color={colors.onBrand} width={164} />
+          <CarIcon color={colors.brandText} width={164} />
           <Animated.View
             style={[
               styles.spokes,
@@ -36,7 +36,7 @@ export function LoadingScreen() {
             <Svg width={264} height={4} viewBox="0 0 264 4">
               <Path
                 d="M0 2 L264 2"
-                stroke={colors.onBrand}
+                stroke={colors.brandText}
                 strokeWidth={2.6}
                 strokeLinecap="round"
                 strokeDasharray="12 10"
@@ -56,7 +56,7 @@ function Spokes() {
     <Svg width={18} height={18} viewBox="0 0 18 18">
       <Path
         d="M9 1.5 L9 16.5 M1.5 9 L16.5 9"
-        stroke={colors.onBrand}
+        stroke={colors.brandText}
         strokeWidth={2.7}
         strokeLinecap="round"
       />
@@ -70,17 +70,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing[16],
-    backgroundColor: colors.brand,
+    backgroundColor: colors.background,
   },
   name: {
     ...typography.headline,
     fontSize: 44,
     lineHeight: 52,
-    color: colors.onBrand,
+    color: colors.brandText,
   },
   message: {
     ...typography.note,
-    color: colors.onBrandMuted,
+    color: colors.textMuted,
   },
   scene: {
     alignItems: "center",
