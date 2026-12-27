@@ -1,4 +1,4 @@
-import { formatDisplayDate, toDateString } from "./dates";
+import { formatDisplayDate, parseDateString, toDateString } from "./dates";
 
 describe("toDateString", () => {
   // 22:00 UTC on 20 Dec is 9am on 21 Dec in Melbourne (UTC+11 in summer).
@@ -17,6 +17,16 @@ describe("toDateString", () => {
 
   it("throws for an unknown time zone", () => {
     expect(() => toDateString(now, "Mars/Base")).toThrow();
+  });
+});
+
+describe("parseDateString", () => {
+  it("returns midnight on that day in the device's time zone", () => {
+    expect(parseDateString("2026-12-27")).toEqual(new Date(2026, 11, 27));
+  });
+
+  it("gives the same date back when turned into text again", () => {
+    expect(toDateString(parseDateString("2026-12-27"))).toBe("2026-12-27");
   });
 });
 

@@ -10,8 +10,12 @@ export function toDateString(date: Date, timeZone?: string): string {
   );
 }
 
+export function parseDateString(date: string): Date {
+  return parseISO(date);
+}
+
 export function formatDisplayDate(date: string, locale?: string): string {
-  const localMidnight = parseISO(date);
+  const localMidnight = parseDateString(date);
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
     localMidnight,
   );

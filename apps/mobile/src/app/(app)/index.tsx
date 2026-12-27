@@ -1,12 +1,4 @@
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  SectionList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, SectionList, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
 import { useMaintenanceItems } from "@/api/use-maintenance-items";
@@ -32,6 +24,7 @@ import { SymbolView } from "expo-symbols";
 import { TextField } from "@/components/text-field";
 import { MaintenanceItemIcon } from "@/components/icons/maintenance-item-icon";
 import { LoadingScreen } from "@/components/screens/loading-screen";
+import { Sheet } from "@/components/sheet";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -175,20 +168,13 @@ function MaintenanceItemRow({
       {logService.error && (
         <ErrorMessage message="There has been an error. Please try again" />
       )}
-      <Modal
-        visible={isLogSheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsLogSheetOpen(false)}
-      >
-        <KeyboardAvoidingView behavior="padding" style={styles.sheetBackdrop}>
-          <LogServiceForm
-            maintenanceItem={maintenanceItem}
-            today={today}
-            onClose={() => setIsLogSheetOpen(false)}
-          />
-        </KeyboardAvoidingView>
-      </Modal>
+      <Sheet isOpen={isLogSheetOpen} onClose={() => setIsLogSheetOpen(false)}>
+        <LogServiceForm
+          maintenanceItem={maintenanceItem}
+          today={today}
+          onClose={() => setIsLogSheetOpen(false)}
+        />
+      </Sheet>
       {isExpanded && (
         <View style={styles.details}>
           {maintenanceItem.careNote && (
@@ -237,7 +223,7 @@ function LogServiceForm({
   }
 
   return (
-    <View style={styles.sheet}>
+    <>
       <Text style={styles.name}>{maintenanceItem.name}</Text>
       <TextField
         value={date}
@@ -261,7 +247,7 @@ function LogServiceForm({
         disabled={logService.isPending}
         onPress={onClose}
       />
-    </View>
+    </>
   );
 }
 
@@ -290,34 +276,26 @@ function ServiceRecordRow({ serviceRecord }: { serviceRecord: ServiceRecord }) {
         accessibilityLabel={`Delete service from ${displayDate}`}
         onPress={() => setIsDeleteSheetOpen(true)}
       />
-      <Modal
-        visible={isDeleteSheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsDeleteSheetOpen(false)}
+      <Sheet
+        isOpen={isDeleteSheetOpen}
+        onClose={() => setIsDeleteSheetOpen(false)}
       >
-        <View style={styles.sheetBackdrop}>
-          <View style={styles.sheet}>
-            <Text style={styles.name}>Delete this service?</Text>
-            <Text style={styles.body}>
-              {displayDate}. This can't be undone.
-            </Text>
-            {deleteServiceRecord.error && (
-              <ErrorMessage message="Couldn't delete this service. Please try again." />
-            )}
-            <PrimaryButton
-              title="Delete"
-              isLoading={deleteServiceRecord.isPending}
-              onPress={handleDelete}
-            />
-            <SecondaryButton
-              title="Cancel"
-              disabled={deleteServiceRecord.isPending}
-              onPress={() => setIsDeleteSheetOpen(false)}
-            />
-          </View>
-        </View>
-      </Modal>
+        <Text style={styles.name}>Delete this service?</Text>
+        <Text style={styles.body}>{displayDate}. This can't be undone.</Text>
+        {deleteServiceRecord.error && (
+          <ErrorMessage message="Couldn't delete this service. Please try again." />
+        )}
+        <PrimaryButton
+          title="Delete"
+          isLoading={deleteServiceRecord.isPending}
+          onPress={handleDelete}
+        />
+        <SecondaryButton
+          title="Cancel"
+          disabled={deleteServiceRecord.isPending}
+          onPress={() => setIsDeleteSheetOpen(false)}
+        />
+      </Sheet>
     </View>
   );
 }
@@ -373,20 +351,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[12],
-  },
-  sheetBackdrop: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(34, 28, 26, 0.4)",
-  },
-  sheet: {
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radius[14],
-    borderTopRightRadius: radius[14],
-    padding: spacing[24],
-    paddingBottom: spacing[32] * 2,
-    marginBottom: -spacing[32],
-    gap: spacing[16],
   },
   header: {
     flexDirection: "row",
