@@ -1,7 +1,8 @@
 import { colors, radius, spacing } from "@/theme/tokens";
 import { type ReactNode } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { Modal, StyleSheet } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import Animated, { SlideInDown } from "react-native-reanimated";
 
 type SheetProps = {
   isOpen: boolean;
@@ -14,11 +15,16 @@ export function Sheet({ isOpen, onClose, children }: SheetProps) {
     <Modal
       visible={isOpen}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
-        <View style={styles.sheet}>{children}</View>
+        <Animated.View
+          entering={SlideInDown.duration(300)}
+          style={styles.sheet}
+        >
+          {children}
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
