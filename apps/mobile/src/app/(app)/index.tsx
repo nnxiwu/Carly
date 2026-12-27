@@ -25,6 +25,7 @@ import { TextField } from "@/components/text-field";
 import { MaintenanceItemIcon } from "@/components/icons/maintenance-item-icon";
 import { LoadingScreen } from "@/components/screens/loading-screen";
 import { Sheet } from "@/components/sheet";
+import { DateField } from "@/components/date-field";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -207,6 +208,10 @@ function LogServiceForm({
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleSave() {
+    if (!date) {
+      setFormError("Choose a date");
+      return;
+    }
     if (date > today) {
       setFormError("The date can't be in the future");
       return;
@@ -225,12 +230,11 @@ function LogServiceForm({
   return (
     <>
       <Text style={styles.name}>{maintenanceItem.name}</Text>
-      <TextField
-        value={date}
-        onChangeText={setDate}
+      <DateField
         label="Date"
-        hint="YYYY-MM-DD"
-        autoCapitalize="none"
+        value={date}
+        onChange={setDate}
+        maximumDate={today}
       />
       <TextField value={notes} onChangeText={setNotes} label="Notes" />
       {formError && <ErrorMessage message={formError} />}
