@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/auth/auth-context";
 import { useMaintenanceItems } from "@/api/use-maintenance-items";
 import {
+  formatDisplayDate,
   getDueDate,
   getLastDone,
   groupMaintenanceItems,
@@ -149,8 +150,14 @@ function MaintenanceItemRow({
         />
         <View style={styles.cardText}>
           <Text style={styles.name}>{maintenanceItem.name}</Text>
-          {dueDate && <Text style={styles.caption}>Due date: {dueDate}</Text>}
-          <Text style={styles.caption}>Last done: {lastDone ?? "Never"}</Text>
+          {dueDate && (
+            <Text style={styles.caption}>
+              Due date: {formatDisplayDate(dueDate)}
+            </Text>
+          )}
+          <Text style={styles.caption}>
+            Last done: {lastDone ? formatDisplayDate(lastDone) : "Never"}
+          </Text>
         </View>
         <SymbolView
           name={
@@ -266,6 +273,7 @@ function LogServiceForm({
 
 function ServiceRecordRow({ serviceRecord }: { serviceRecord: ServiceRecord }) {
   const deleteServiceRecord = useDeleteServiceRecord();
+  const displayDate = formatDisplayDate(serviceRecord.date);
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
 
   function handleDelete() {
@@ -278,14 +286,14 @@ function ServiceRecordRow({ serviceRecord }: { serviceRecord: ServiceRecord }) {
   return (
     <View style={styles.serviceRecord}>
       <View style={styles.cardText}>
-        <Text style={styles.body}>{serviceRecord.date}</Text>
+        <Text style={styles.body}>{displayDate}</Text>
         {serviceRecord.notes ? (
           <Text style={styles.caption}>{serviceRecord.notes}</Text>
         ) : null}
       </View>
       <SecondaryButton
         title="Delete"
-        accessibilityLabel={`Delete service from ${serviceRecord.date}`}
+        accessibilityLabel={`Delete service from ${displayDate}`}
         onPress={() => setIsDeleteSheetOpen(true)}
       />
       <Modal
@@ -298,7 +306,7 @@ function ServiceRecordRow({ serviceRecord }: { serviceRecord: ServiceRecord }) {
           <View style={styles.sheet}>
             <Text style={styles.name}>Delete this service?</Text>
             <Text style={styles.body}>
-              {serviceRecord.date}. This can't be undone.
+              {displayDate}. This can't be undone.
             </Text>
             {deleteServiceRecord.error && (
               <ErrorMessage message="Couldn't delete this service. Please try again." />

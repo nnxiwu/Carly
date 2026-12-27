@@ -1,4 +1,4 @@
-import { toDateString } from "./dates";
+import { formatDisplayDate, toDateString } from "./dates";
 
 describe("toDateString", () => {
   // 22:00 UTC on 20 Dec is 9am on 21 Dec in Melbourne (UTC+11 in summer).
@@ -17,5 +17,16 @@ describe("toDateString", () => {
 
   it("throws for an unknown time zone", () => {
     expect(() => toDateString(now, "Mars/Base")).toThrow();
+  });
+});
+
+describe("formatDisplayDate", () => {
+  it("writes the date the way the given locale does", () => {
+    expect(formatDisplayDate("2027-03-12", "en-AU")).toBe("12 Mar 2027");
+    expect(formatDisplayDate("2027-03-12", "en-US")).toBe("Mar 12, 2027");
+  });
+
+  it("keeps the same calendar day in the device's time zone", () => {
+    expect(formatDisplayDate("2027-01-01", "en-AU")).toBe("1 Jan 2027");
   });
 });
