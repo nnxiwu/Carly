@@ -1,5 +1,6 @@
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/auth-context";
+import { CarIcon } from "@/components/car-icon";
 import { ErrorMessage } from "@/components/error-message";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenContainer } from "@/components/screen-container";
@@ -41,9 +42,12 @@ export default function SignIn() {
   return (
     <ScreenContainer>
       <View style={styles.form}>
-        <Text accessibilityRole="header" style={styles.headline}>
-          Carly
-        </Text>
+        <View style={styles.logo}>
+          <CarIcon width={150} color={colors.brandText} />
+          <Text accessibilityRole="header" style={styles.headline}>
+            Carly
+          </Text>
+        </View>
         <TextField
           value={email}
           onChangeText={setEmail}
@@ -57,6 +61,8 @@ export default function SignIn() {
           onChangeText={setPassword}
           secureTextEntry
           label="Password"
+          onSubmitEditing={handleSubmit}
+          returnKeyType="go"
         />
         {errorMessage && <ErrorMessage message={errorMessage} />}
         <PrimaryButton
@@ -80,12 +86,15 @@ const styles = StyleSheet.create({
   headline: {
     ...typography.headline,
     color: colors.brandText,
-    textAlign: "center",
   },
   link: {
     ...typography.label,
     color: colors.brandText,
     textAlign: "center",
     paddingVertical: spacing[12],
+  },
+  logo: {
+    gap: spacing[8],
+    alignItems: "center",
   },
 });

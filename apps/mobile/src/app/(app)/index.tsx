@@ -30,6 +30,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { SymbolView } from "expo-symbols";
 import { TextField } from "@/components/text-field";
+import { MaintenanceItemIcon } from "@/components/maintenance-item-icon";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -141,6 +142,11 @@ function MaintenanceItemRow({
         onPress={() => setIsExpanded(!isExpanded)}
         style={styles.cardHeader}
       >
+        <MaintenanceItemIcon
+          name={maintenanceItem.name}
+          color={colors.brandText}
+          width={32}
+        />
         <View style={styles.cardText}>
           <Text style={styles.name}>{maintenanceItem.name}</Text>
           {dueDate && <Text style={styles.caption}>Due date: {dueDate}</Text>}
