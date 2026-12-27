@@ -2,7 +2,6 @@ import Svg, { Circle, Path } from "react-native-svg";
 
 type CarIconProps = { color: string; width: number };
 
-// Decorative: always shown next to text, so screen readers skip it.
 export function CarIcon({ color, width }: CarIconProps) {
   return (
     <Svg

@@ -3,7 +3,6 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 type IconProps = { color: string; width: number };
 
-// Decorative: always shown next to the item's name, so screen readers skip it.
 function PartSvg({
   color,
   width,

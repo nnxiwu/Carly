@@ -7,14 +7,15 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { ScreenContainer } from "@/components/screen-container";
-import { colors, spacing } from "@/theme/tokens";
+import { spacing } from "@/theme/tokens";
 import { PrimaryButton } from "@/components/primary-button";
 import { ErrorMessage } from "@/components/error-message";
+import { LoadingScreen } from "@/components/loading-screen";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,13 +25,7 @@ function RootNavigator() {
   const { status, retry } = useAuth();
 
   if (status === "loading") {
-    return (
-      <ScreenContainer>
-        <View style={styles.centered}>
-          <ActivityIndicator color={colors.brand} />
-        </View>
-      </ScreenContainer>
-    );
+    return <LoadingScreen />;
   }
 
   if (status === "unreachable") {

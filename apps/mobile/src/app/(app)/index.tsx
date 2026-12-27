@@ -1,5 +1,4 @@
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -32,6 +31,7 @@ import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { SymbolView } from "expo-symbols";
 import { TextField } from "@/components/text-field";
 import { MaintenanceItemIcon } from "@/components/maintenance-item-icon";
+import { LoadingScreen } from "@/components/loading-screen";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -40,13 +40,7 @@ export default function HomeScreen() {
   const today = toDateString(new Date());
 
   if (isPending) {
-    return (
-      <ScreenContainer>
-        <View style={styles.centered}>
-          <ActivityIndicator color={colors.brand} />
-        </View>
-      </ScreenContainer>
-    );
+    return <LoadingScreen />;
   }
 
   if (error && !data) {
