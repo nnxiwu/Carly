@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { CarIcon } from "./car-icon";
+import { CarIcon } from "@/components/icons/car-icon";
 import { colors, spacing, typography } from "@/theme/tokens";
 import Animated, { css, useReducedMotion } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";

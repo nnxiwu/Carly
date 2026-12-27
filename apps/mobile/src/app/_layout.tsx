@@ -7,16 +7,12 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
-import { ScreenContainer } from "@/components/screen-container";
-import { spacing } from "@/theme/tokens";
-import { PrimaryButton } from "@/components/primary-button";
-import { ErrorMessage } from "@/components/error-message";
-import { LoadingScreen } from "@/components/loading-screen";
+import { LoadingScreen } from "@/components/screens/loading-screen";
+import { ServerUnreachableScreen } from "@/components/screens/server-unreachable-screen";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,15 +25,8 @@ function RootNavigator() {
     return <LoadingScreen />;
   }
 
-  if (status === "unreachable") {
-    return (
-      <ScreenContainer>
-        <View style={styles.centered}>
-          <ErrorMessage message="Can't reach the server. Check your connection and try again." />
-          <PrimaryButton title="Try again" onPress={() => retry()} />
-        </View>
-      </ScreenContainer>
-    );
+  if (status === "serverUnreachable") {
+    return <ServerUnreachableScreen onRetry={retry} />;
   }
 
   return (
@@ -83,11 +72,3 @@ export default function RootLayout() {
     </QueryClientProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  centered: {
-    flex: 1,
-    gap: spacing[16],
-    justifyContent: "center",
-  },
-});

@@ -150,7 +150,7 @@ All of this lives in `apps/api/src/auth` and `apps/mobile/src/auth`, so it can b
 - The API verifies each access token's signature and expiry in middleware, using a secret from an environment variable, and takes the user ID from `sub`. The user ID never comes from the request body or URL, and every query filters by it.
 - In the app, the refresh token is kept in the device's secure storage (`expo-secure-store`) and the access token is kept in memory, in a module-level variable. The API client reads the access token itself and attaches it to each request. On a 401 with code `unauthorized` it refreshes once and retries, and if there's no session left it sends the user to the sign-in screen. Concurrent requests share one in-flight refresh, because rotation would revoke the token under a second refresh.
 - On web, secure storage doesn't exist, so the refresh token goes in `localStorage`. That is for development only: any script on the page can read it. A real web release would use `httpOnly` cookies instead.
-- An `AuthProvider` (React context) holds the auth status: `loading`, `signedOut`, `signedIn` or `unreachable`. Screens read it with `useAuth()` and never see the tokens. `signIn`, `register` and `signOut` store or clear the tokens first and change the status last.
+- An `AuthProvider` (React context) holds the auth status: `loading`, `signedOut`, `signedIn` or `serverUnreachable`. Screens read it with `useAuth()` and never see the tokens. `signIn`, `register` and `signOut` store or clear the tokens first and change the status last.
 - At launch, the provider checks the stored refresh token once (guarded against running twice, because rotation would revoke the token on the second run). No token means `signedOut`. Only `invalid_refresh_token` clears the stored token. Any other failure, such as the server being unreachable, keeps it and shows a "Try again" screen.
 - Sign-out always clears the tokens on the device and goes to `signedOut`, even if the logout call fails. In that case the server-side token stays valid until it expires.
 - The register screen checks the password length before sending, for quick feedback. The server's check is the real rule. Both read `PASSWORD_MIN_LENGTH` from the `domain` package, so they can't drift apart.
@@ -276,7 +276,9 @@ apps/
         (auth)/        sign-in and register screens
       auth/          AuthProvider: auth status, sign-in, sign-out, restoring the session
       api/           API client, access-token holder, refresh-token storage, TanStack Query hooks
-      components/    React Native components
+      components/    reusable design system pieces (buttons, fields, containers)
+        icons/         car and part drawings, and the lookup from item name to icon
+        screens/       full screens that aren't routes (loading, can't reach the server)
       theme/         tokens.ts and shared styles
   api/           Node + Express (TypeScript)
     src/

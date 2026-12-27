@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { css } from "react-native-reanimated";
 
-import { CarIcon } from "@/components/car-icon";
+import { CarIcon } from "@/components/icons/car-icon";
 import { colors, spacing, typography } from "@/theme/tokens";
 
 type LogoContainerProps = { size: "small" | "large" };

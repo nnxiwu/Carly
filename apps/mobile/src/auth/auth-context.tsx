@@ -16,7 +16,8 @@ import {
 import { refreshSession, setOnSessionExpired } from "@/api/refresh-session";
 import { useQueryClient } from "@tanstack/react-query";
 
-export type AuthStatus = "loading" | "signedOut" | "signedIn" | "unreachable";
+export type AuthStatus =
+  "loading" | "signedOut" | "signedIn" | "serverUnreachable";
 
 type AuthContextValue = {
   status: AuthStatus;
@@ -100,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       console.warn("refresh failed", error);
-      setStatus("unreachable");
+      setStatus("serverUnreachable");
     }
   }
 

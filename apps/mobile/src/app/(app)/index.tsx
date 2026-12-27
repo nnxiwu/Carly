@@ -30,8 +30,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { SymbolView } from "expo-symbols";
 import { TextField } from "@/components/text-field";
-import { MaintenanceItemIcon } from "@/components/maintenance-item-icon";
-import { LoadingScreen } from "@/components/loading-screen";
+import { MaintenanceItemIcon } from "@/components/icons/maintenance-item-icon";
+import { LoadingScreen } from "@/components/screens/loading-screen";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
