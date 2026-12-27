@@ -1,14 +1,15 @@
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/auth-context";
-import { CarIcon } from "@/components/car-icon";
 import { ErrorMessage } from "@/components/error-message";
+import { LogoContainer } from "@/components/logo-container";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenContainer } from "@/components/screen-container";
 import { TextField } from "@/components/text-field";
 import { colors, spacing, typography } from "@/theme/tokens";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 export default function SignIn() {
   const { signIn } = useAuth();
@@ -41,60 +42,52 @@ export default function SignIn() {
 
   return (
     <ScreenContainer>
-      <View style={styles.form}>
-        <View style={styles.logo}>
-          <CarIcon width={150} color={colors.brandText} />
-          <Text accessibilityRole="header" style={styles.headline}>
-            Carly
-          </Text>
+      <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+        <LogoContainer size="large" />
+        <View style={styles.form}>
+          <TextField
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            label="Email"
+          />
+          <TextField
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            label="Password"
+            onSubmitEditing={handleSubmit}
+            returnKeyType="go"
+          />
+          {errorMessage && <ErrorMessage message={errorMessage} />}
+          <PrimaryButton
+            title="Sign in"
+            onPress={handleSubmit}
+            isLoading={isSubmitting}
+          />
+          <Link href="/register" style={styles.link}>
+            Create an account
+          </Link>
         </View>
-        <TextField
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          label="Email"
-        />
-        <TextField
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          label="Password"
-          onSubmitEditing={handleSubmit}
-          returnKeyType="go"
-        />
-        {errorMessage && <ErrorMessage message={errorMessage} />}
-        <PrimaryButton
-          title="Sign in"
-          onPress={handleSubmit}
-          isLoading={isSubmitting}
-        />
-        <Link href="/register" style={styles.link}>
-          Create an account
-        </Link>
-      </View>
+      </KeyboardAvoidingView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   form: {
     gap: spacing[16],
-    paddingTop: spacing[32],
-  },
-  headline: {
-    ...typography.headline,
-    color: colors.brandText,
+    paddingBottom: spacing[16],
   },
   link: {
     ...typography.label,
     color: colors.brandText,
     textAlign: "center",
     paddingVertical: spacing[12],
-  },
-  logo: {
-    gap: spacing[8],
-    alignItems: "center",
   },
 });

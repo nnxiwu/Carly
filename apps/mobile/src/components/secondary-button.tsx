@@ -21,7 +21,7 @@ export function SecondaryButton({
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
       onPress={onPress}
-      style={styles.button}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       <Text style={styles.title}>{title}</Text>
     </Pressable>
@@ -33,6 +33,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
+  },
+  pressed: {
+    opacity: 0.6,
   },
   title: {
     ...typography.label,

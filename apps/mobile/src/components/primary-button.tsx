@@ -1,4 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import Animated, {
+  css,
+  cubicBezier,
+  useReducedMotion,
+} from "react-native-reanimated";
 
 import { colors, radius, typography } from "@/theme/tokens";
 
@@ -13,23 +18,39 @@ export function PrimaryButton({
   onPress,
   isLoading = false,
 }: PrimaryButtonProps) {
+  const isReducedMotion = useReducedMotion();
+  const pressedStyle = isReducedMotion ? styles.dimmed : styles.shrunk;
+
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={styles.button}
       disabled={isLoading}
       accessibilityLabel={title}
       accessibilityState={{ disabled: isLoading, busy: isLoading }}
     >
-      {isLoading ? (
-        <ActivityIndicator color={colors.onBrand} />
-      ) : (
-        <Text style={styles.title}>{title}</Text>
+      {({ pressed }) => (
+        <Animated.View
+          style={[styles.button, transitions.press, pressed && pressedStyle]}
+        >
+          {isLoading ? (
+            <ActivityIndicator color={colors.onBrand} />
+          ) : (
+            <Text style={styles.title}>{title}</Text>
+          )}
+        </Animated.View>
       )}
     </Pressable>
   );
 }
+
+const transitions = css.create({
+  press: {
+    transitionProperty: ["transform", "opacity"],
+    transitionDuration: "120ms",
+    transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+  },
+});
 
 const styles = StyleSheet.create({
   button: {
@@ -38,6 +59,14 @@ const styles = StyleSheet.create({
     borderRadius: radius[12],
     alignItems: "center",
     justifyContent: "center",
+    opacity: 1,
+    transform: [{ scale: 1 }],
+  },
+  shrunk: {
+    transform: [{ scale: 0.97 }],
+  },
+  dimmed: {
+    opacity: 0.8,
   },
   title: {
     fontFamily: typography.title.fontFamily,
