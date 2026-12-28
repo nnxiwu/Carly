@@ -26,8 +26,12 @@ import { MaintenanceItemIcon } from "@/components/icons/maintenance-item-icon";
 import { LoadingScreen } from "@/components/screens/loading-screen";
 import { Sheet } from "@/components/sheet";
 import { DateField } from "@/components/date-field";
+import { ServiceLoggedScreen } from "@/components/screens/service-logged-screen";
 
 export default function HomeScreen() {
+  const [loggedMaintenanceItemId, setLoggedMaintenanceItemId] = useState<
+    string | null
+  >(null);
   const { signOut } = useAuth();
   const { data, isPending, error, refetch, isRefetching } =
     useMaintenanceItems();
@@ -49,6 +53,18 @@ export default function HomeScreen() {
           />
         </View>
       </ScreenContainer>
+    );
+  }
+
+  const loggedMaintenanceItem = data.find(
+    (maintenanceItem) => maintenanceItem.id === loggedMaintenanceItemId,
+  );
+  if (loggedMaintenanceItem) {
+    return (
+      <ServiceLoggedScreen
+        maintenanceItem={loggedMaintenanceItem}
+        onClose={() => setLoggedMaintenanceItemId(null)}
+      />
     );
   }
 
@@ -78,7 +94,11 @@ export default function HomeScreen() {
           </View>
         )}
         renderItem={({ item }) => (
-          <MaintenanceItemRow maintenanceItem={item} today={today} />
+          <MaintenanceItemRow
+            maintenanceItem={item}
+            today={today}
+            onLogged={setLoggedMaintenanceItemId}
+          />
         )}
         onRefresh={refetch}
         refreshing={isRefetching}
@@ -90,9 +110,11 @@ export default function HomeScreen() {
 function MaintenanceItemRow({
   maintenanceItem,
   today,
+  onLogged,
 }: {
   maintenanceItem: MaintenanceItem;
   today: string;
+  onLogged: (maintenanceItemId: string) => void;
 }) {
   const dueDate = getDueDate(maintenanceItem);
   const lastDone = getLastDone(maintenanceItem);
@@ -174,6 +196,7 @@ function MaintenanceItemRow({
           maintenanceItem={maintenanceItem}
           today={today}
           onClose={() => setIsLogSheetOpen(false)}
+          onLogged={onLogged}
         />
       </Sheet>
       {isExpanded && (
@@ -197,12 +220,14 @@ function LogServiceForm({
   maintenanceItem,
   today,
   onClose,
+  onLogged,
 }: {
   maintenanceItem: MaintenanceItem;
   today: string;
   onClose: () => void;
+  onLogged: (maintenanceItemId: string) => void;
 }) {
-  const logService = useLogService();
+  const logService = useLogService(onLogged);
   const [date, setDate] = useState(today);
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -217,14 +242,11 @@ function LogServiceForm({
       return;
     }
     setFormError(null);
-    logService.mutate(
-      {
-        maintenanceItemId: maintenanceItem.id,
-        date,
-        notes: notes || undefined,
-      },
-      { onSuccess: onClose },
-    );
+    logService.mutate({
+      maintenanceItemId: maintenanceItem.id,
+      date,
+      notes: notes || undefined,
+    });
   }
 
   return (

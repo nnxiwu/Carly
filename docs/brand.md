@@ -28,7 +28,7 @@ The logo is the hand-drawn car with "Carly" in Mansalva.
 
 ## Colour
 
-- **Red** `#AD403F`: buttons, logo, headlines, drawings, links
+- **Red** `#AD403F`: buttons, logo, headlines, drawings, links, and the full "nice one!" screen
 - **Cream** `#F9ECD9`: page background, text on red
 - **Light cream** `#FDF6EA`: cards, sheets, form fields
 - **Peach** `#FBE3D3`: secondary text on red
@@ -80,5 +80,5 @@ The type scale starts from 16, and each step is about 1.125 times the last:
 ## Motion
 
 - The loading car drives along a moving road.
-- All other motion responds to something the person did.
+- All other motion responds to something the person did: buttons shrink slightly when pressed, and sheets slide up while the background fades in.
 - When reduced motion is on, everything stays still.

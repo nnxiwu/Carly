@@ -93,17 +93,21 @@ The look and feel is Phase 2, after the unstyled list works.
 The look is described in `docs/brand.md`, and its values live in `apps/mobile/src/theme/tokens.ts`. Google Stitch isn't used (`stitch-prompt.md` is from that earlier plan).
 
 - The type scale starts from 16, with each step about 1.125 times the last. Form fields must stay at 16 or more, because iPhone Safari zooms in on smaller ones.
-- Shared components are in `apps/mobile/src/components`: `ScreenContainer`, `TextField`, `PrimaryButton`, `SecondaryButton`, `ErrorMessage` and `StatusBadge`. They don't set any outside spacing. The screen decides the space between them.
+- Shared components are in `apps/mobile/src/components`: `ScreenContainer`, `LogoContainer`, `TextField`, `DateField`, `Sheet`, `PrimaryButton`, `SecondaryButton`, `ErrorMessage` and `StatusBadge`. They don't set any outside spacing. The screen decides the space between them.
 - Form errors go above the main button, next to the fields they're about. A message stays until the next result arrives, so the button doesn't jump on every try.
 - The focus outline is drawn on the box around the input, not on the input itself, so it follows the rounded corners and includes the Show/Hide button.
-- Icons come from `expo-symbols`, which needs a name for each platform.
+- Small interface icons come from `expo-symbols`, which needs a name for each platform. The car and part drawings are `react-native-svg` components, and `MaintenanceItemIcon` picks one by the item's name, falling back to the car.
+- `LogoContainer` fills the space above the sign-in and register forms and shrinks when the keyboard opens, so the form doesn't have to scroll.
+- The loading and launch screens are both cream with the red car in the same place, so one leads into the other. Full red is saved for the "nice one!" screen.
 - Home groups maintenance items by urgency: overdue, due soon, unknown, OK, then track-only ones under "No due date". Empty groups are hidden. The `StatusBadge` is the group's heading, so rows don't repeat it.
-- Forms and confirmations on Home open in a sheet that slides up (React Native's `Modal`), because `Alert` does nothing on web. A sheet closes only when the action succeeds, so an error stays visible.
+- Forms and confirmations on Home open in the shared `Sheet` (React Native's `Modal`), because `Alert` does nothing on web. The background fades in while the panel slides up. The parent keeps the open state and passes `isOpen` and `onClose`. A sheet closes only when the action succeeds, so an error stays visible.
+- `DateField` takes and gives back `"YYYY-MM-DD"` text. On phones it uses the system's date picker from `@expo/ui`, fixed to light mode. That picker shows nothing on web, so `date-field.web.tsx` uses the browser's date input. The browser lets people type a future date or clear the field, so the form still checks for both.
+- After "Log service", a full red "nice one!" screen shows what was logged and when it's next due. Home shows it in place of the list, so no second `Modal` opens over the sheet. "Done today" doesn't show it, because it's a quick tap people do often. It gets a "Done today" badge instead (designed, not built yet).
 - Deleting a service record always asks for confirmation first.
 - Timeline (designed, not built yet): one hand-drawn line with four stops, Now and the next three months, with item names stacked under the month they're due. "Now" holds anything overdue or due by the end of this month, and its dot is filled when something is overdue. Items due later or never logged only show in the lists. It replaces the full year, which got crowded. The names need a text style smaller than `note`, at about 13, or they run into each other.
 - Item details (designed, not built yet): tapping an item opens a sheet instead of expanding its card. It has the drawing, name, status and due date, then the care note, past services in their own panel with a bin icon for delete, and "Log service". The middle scrolls when it's long, so "Log service" stays at the bottom.
 - Care notes can be any length. The sheet shows two lines, and tapping the note opens the rest. A note that fits in two lines has no arrow.
-- `PrimaryButton` is for the main action and has `isLoading`. `SecondaryButton` is for quiet actions and has `disabled`, because it isn't the one doing the work.
+- `PrimaryButton` is for the main action and has `isLoading`, and `isOnBrand` for a cream version on red. `SecondaryButton` is for quiet actions and has `disabled`, because it isn't the one doing the work.
 - If a refresh fails, Home keeps showing the list it already has. The error screen only appears when nothing has loaded. For now, a failed refresh isn't mentioned.
 - Status is never shown by colour alone. Each status also has a text label and an icon.
 
@@ -114,7 +118,9 @@ The look is described in `docs/brand.md`, and its values live in `apps/mobile/sr
 - The App Store release comes after Phase 3.
 - Server state in the app (maintenance items and records) is managed with TanStack Query. UI state (which row is expanded, form inputs) is plain React state. There is no global store.
 - The TanStack Query cache is cleared on sign-out and when the session expires, so the next user on the device never sees the previous user's data. Its provider sits outside `AuthProvider` so auth can reach the client.
-- Linting: ESLint with Expo's config for the app and `typescript-eslint` for the API and domain package. Rules beyond the defaults: unused imports are removed on `--fix`, type-only imports use `type`, top-level named functions are declarations (`func-style`), and `@carly/domain` is only imported through its entry point. It runs on commit (before Prettier) and in CI.
+- Work that must happen after a mutation goes in the hook's own `onSuccess`, not in the one passed to `mutate`. TanStack Query skips the second if the component has gone, and logging a service can move its row to another group, which removes the old row.
+- `react-native-keyboard-controller` keeps forms above the keyboard. Its provider is in the root layout.
+- Linting: ESLint with Expo's config for the app and `typescript-eslint` for the API and domain package. Rules beyond the defaults: unused imports are removed on `--fix`, type-only imports use `type`, top-level named functions are declarations (`func-style`), `@carly/domain` is only imported through its entry point, and unused styles are errors in the app. It runs on commit (before Prettier) and in CI.
 - Last done, due date and status are never stored. They are derived by pure functions from the records, the interval and today's date.
 - Due-date logic lives in a shared pure `domain` package, so the app and the server use the same code and it can be tested with no React, Express or database. "Today" is passed in as an argument, never read inside the function, so tests can fix the date. The app gets it with `toDateString(new Date())` from the `domain` package, which formats in local time (never `toISOString()`, which is UTC and gives yesterday's date before 11am in Melbourne).
 - Service dates are calendar dates (Postgres `date`), not instants, so they're never converted between time zones: the 18th stays the 18th wherever it's viewed. Instants (`created_at`, `expires_at`) are `timestamptz`, stored in UTC.
@@ -181,6 +187,7 @@ IDs in the URL are validated as UUIDs, so a malformed ID returns 400 instead of 
 - Dates are date-only strings (`"2026-10-24"`), not `Date` objects. Postgres `date` columns map to this format, and date-only strings avoid time zone bugs (a service "on the 24th" stays on the 24th).
 - Gotcha: the Node Postgres driver turns `date` columns into JavaScript `Date` objects by default, which brings the time zone bugs back. Configure the driver to return `date` columns as plain strings.
 - Due date is last done plus N months. If the target month is shorter, clamp to its last day (31 Jan + 1 month = 28 Feb). `date-fns`'s `addMonths` does this already, so use it instead of hand-rolling the maths.
+- Dates on screen use the device's own format, through `formatDisplayDate` (`Intl.DateTimeFormat`). `parseDateString` turns date text into a `Date` at local midnight. Never use `new Date("2026-12-27")`, which is midnight in UTC and gives the day before in places like the US.
 
 ## Data model
 
@@ -278,7 +285,7 @@ apps/
       api/           API client, access-token holder, refresh-token storage, TanStack Query hooks
       components/    reusable design system pieces (buttons, fields, containers)
         icons/         car and part drawings, and the lookup from item name to icon
-        screens/       full screens that aren't routes (loading, can't reach the server)
+        screens/       full screens that aren't routes (loading, can't reach the server, service logged)
       theme/         tokens.ts and shared styles
   api/           Node + Express (TypeScript)
     src/

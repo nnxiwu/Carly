@@ -2,20 +2,7 @@
 
 A car maintenance tracker: Expo (React Native) app in `apps/mobile`, Express API in `apps/api`, shared pure logic in `packages/domain`, Postgres on Supabase (`supabase/migrations`).
 
-Read `NEXT.md` (where things are up to) and `docs/design.md` (every decision so far) before starting work.
-
-## How to work with me
-
-This is a learning project. I'm writing the code myself, so:
-
-- Ask me questions and give hints before writing code. Write code only when I ask for it or I'm clearly stuck, and then explain it.
-- Give one small step at a time. Don't move on until I say I've finished (usually "next").
-- After each step, ask me to explain it back in my own words, then correct or fill in gaps. I may skip this sometimes.
-- Plans are split into days of about one sitting each, with a "done when" for each day.
-- When we write docs together, ask about anything ambiguous instead of leaving TODOs.
-- Start each new day in a new Claude session. If I start a new day in an old session, remind me to open a new one.
-- At the end of each day, update `NEXT.md` (overwrite it, don't append) and record any new decisions in `docs/design.md`, in the same commit as the code.
-- Never ask me to paste passwords, tokens or the database URL into the chat.
+Read `docs/design.md` (every decision so far) before starting work.
 
 ## Conventions
 

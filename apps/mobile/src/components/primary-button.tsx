@@ -11,12 +11,14 @@ type PrimaryButtonProps = {
   title: string;
   onPress: () => void;
   isLoading?: boolean;
+  isOnBrand?: boolean;
 };
 
 export function PrimaryButton({
   title,
   onPress,
   isLoading = false,
+  isOnBrand = false,
 }: PrimaryButtonProps) {
   const isReducedMotion = useReducedMotion();
   const pressedStyle = isReducedMotion ? styles.dimmed : styles.shrunk;
@@ -31,12 +33,21 @@ export function PrimaryButton({
     >
       {({ pressed }) => (
         <Animated.View
-          style={[styles.button, transitions.press, pressed && pressedStyle]}
+          style={[
+            styles.button,
+            isOnBrand && styles.buttonOnBrand,
+            transitions.press,
+            pressed && pressedStyle,
+          ]}
         >
           {isLoading ? (
-            <ActivityIndicator color={colors.onBrand} />
+            <ActivityIndicator
+              color={isOnBrand ? colors.brandText : colors.onBrand}
+            />
           ) : (
-            <Text style={styles.title}>{title}</Text>
+            <Text style={[styles.title, isOnBrand && styles.titleOnBrand]}>
+              {title}
+            </Text>
           )}
         </Animated.View>
       )}
@@ -73,5 +84,11 @@ const styles = StyleSheet.create({
     fontSize: typography.title.fontSize,
     lineHeight: typography.title.lineHeight,
     color: colors.onBrand,
+  },
+  buttonOnBrand: {
+    backgroundColor: colors.onBrand,
+  },
+  titleOnBrand: {
+    color: colors.brand,
   },
 });

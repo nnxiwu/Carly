@@ -9,7 +9,7 @@ type LogServiceInput = {
   notes?: string;
 };
 
-export function useLogService() {
+export function useLogService(onLogged?: (maintenanceItemId: string) => void) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -24,7 +24,9 @@ export function useLogService() {
           },
         },
       ),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: MAINTENANCE_ITEMS_KEY }),
+    onSuccess: async (_serviceRecord, { maintenanceItemId }) => {
+      await queryClient.invalidateQueries({ queryKey: MAINTENANCE_ITEMS_KEY });
+      onLogged?.(maintenanceItemId);
+    },
   });
 }
