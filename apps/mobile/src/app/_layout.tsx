@@ -1,8 +1,7 @@
 import {
-  AveriaSansLibre_400Regular,
-  AveriaSansLibre_700Bold,
-} from "@expo-google-fonts/averia-sans-libre";
-import { Mansalva_400Regular } from "@expo-google-fonts/mansalva";
+  Figtree_400Regular,
+  Figtree_700Bold,
+} from "@expo-google-fonts/figtree";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -44,9 +43,8 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Mansalva_400Regular,
-    AveriaSansLibre_400Regular,
-    AveriaSansLibre_700Bold,
+    Figtree_400Regular,
+    Figtree_700Bold,
   });
 
   // If the fonts fail to load, carry on with the system font.

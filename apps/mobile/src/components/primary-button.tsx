@@ -65,9 +65,9 @@ const transitions = css.create({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: 50,
     backgroundColor: colors.brand,
-    borderRadius: radius[12],
+    borderRadius: radius[14],
     alignItems: "center",
     justifyContent: "center",
     opacity: 1,

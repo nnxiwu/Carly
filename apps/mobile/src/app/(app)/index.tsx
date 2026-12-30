@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius[14],
+    borderRadius: radius[18],
     padding: spacing[16],
     marginBottom: spacing[12],
     gap: spacing[12],
@@ -458,6 +458,6 @@ const styles = StyleSheet.create({
   },
   headline: {
     ...typography.headline,
-    color: colors.brandText,
+    color: colors.text,
   },
 });

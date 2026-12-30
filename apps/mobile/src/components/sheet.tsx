@@ -34,12 +34,12 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(34, 28, 26, 0.4)",
+    backgroundColor: "rgba(45, 28, 25, 0.5)",
   },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius[14],
-    borderTopRightRadius: radius[14],
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radius[26],
+    borderTopRightRadius: radius[26],
     padding: spacing[24],
     paddingBottom: spacing[32] * 2,
     marginBottom: -spacing[32],

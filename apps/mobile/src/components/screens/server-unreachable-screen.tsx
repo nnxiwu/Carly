@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   },
   headline: {
     ...typography.headline,
-    color: colors.brandText,
+    color: colors.text,
     textAlign: "center",
   },
   message: {

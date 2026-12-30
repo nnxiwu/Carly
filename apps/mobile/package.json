@@ -4,8 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@carly/domain": "*",
-    "@expo-google-fonts/averia-sans-libre": "^0.4.1",
-    "@expo-google-fonts/mansalva": "^0.4.1",
+    "@expo-google-fonts/figtree": "^0.4.1",
     "@expo/ui": "~58.0.29",
     "@tanstack/react-query": "^5.108.7",
     "expo": "~58.0.26",

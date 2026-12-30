@@ -24,10 +24,11 @@ export function DateField({
 }
 
 const inputStyle = {
-  minHeight: 44,
+  boxSizing: "border-box" as const,
+  minHeight: 50,
   padding: `0 ${spacing[12]}px`,
-  border: `1px solid ${colors.fieldBorder}`,
-  borderRadius: radius[10],
+  border: `1.5px solid ${colors.fieldBorder}`,
+  borderRadius: radius[14],
   backgroundColor: colors.surface,
   color: colors.text,
   fontFamily: typography.body.fontFamily,
@@ -36,5 +37,5 @@ const inputStyle = {
 
 const styles = StyleSheet.create({
   container: { gap: spacing[4] },
-  label: { ...typography.label, color: colors.text },
+  label: { ...typography.title, color: colors.text },
 });

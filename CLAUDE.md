@@ -2,7 +2,7 @@
 
 A car maintenance tracker: Expo (React Native) app in `apps/mobile`, Express API in `apps/api`, shared pure logic in `packages/domain`, Postgres on Supabase (`supabase/migrations`).
 
-Read `docs/design.md` (every decision so far) before starting work.
+Read `docs/design.md` (the key decisions) before starting work.
 
 ## Conventions
 

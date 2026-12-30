@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[4],
-    borderRadius: radius[8],
+    borderRadius: radius[9],
   },
   label: typography.label,
 });

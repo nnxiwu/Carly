@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
   },
   label: {
-    ...typography.label,
+    ...typography.title,
     color: colors.text,
   },
   hint: {
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 47,
     paddingHorizontal: spacing[12],
     color: colors.text,
     fontFamily: typography.body.fontFamily,
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
   },
   inputRow: {
-    borderWidth: 1,
-    borderRadius: radius[10],
+    borderWidth: 1.5,
+    borderRadius: radius[14],
     borderColor: colors.fieldBorder,
     backgroundColor: colors.surface,
     flexDirection: "row",

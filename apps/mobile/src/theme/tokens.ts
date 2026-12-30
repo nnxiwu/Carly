@@ -1,34 +1,34 @@
 import { type Status } from "@carly/domain";
 
 export const colors = {
-  background: "#F9ECD9",
-  surface: "#FDF6EA", // cards, sheets, fields
+  background: "#FBF7F1",
+  surface: "#FFFDF9", // cards, sheets, fields
 
-  text: "#221C1A",
-  textMuted: "#5F5650",
+  text: "#3B2622",
+  textMuted: "#6B544D",
 
-  brand: "#AD403F", // buttons, filled cards
-  brandText: "#AD403F", // links, headlines, drawings
-  onBrand: "#F9ECD9", // text on brand
+  brand: "#4E302C", // buttons, filled cards
+  brandText: "#4E302C", // links, drawings
+  onBrand: "#FFF8EC", // text on brand
   onBrandMuted: "#FBE3D3",
 
-  fieldBorder: "#7D726A",
-  divider: "#E8D6BC",
-  error: "#8E2F2B",
+  fieldBorder: "#8A746A",
+  divider: "#EADFD3",
+  error: "#A3282B",
 
   status: {
-    overdue: { text: "#8E2F2B", background: "#FBE0D2" },
-    "due-soon": { text: "#7F4C00", background: "#F5E6C4" },
-    ok: { text: "#1B6E3E", background: "#DDEBDC" },
-    unknown: { text: "#5A5550", background: "#E9E3D9" },
+    overdue: { text: "#8F2C20", background: "#FBDDD3" },
+    "due-soon": { text: "#744600", background: "#FCE8BD" },
+    ok: { text: "#275E49", background: "#DDEBDD" },
+    unknown: { text: "#5A4A44", background: "#EBE1D8" },
   } satisfies Record<Status, { text: string; background: string }>,
 } as const;
 
 export const radius = {
-  8: 8, // badges
-  10: 10, // fields
-  12: 12, // buttons
-  14: 14, // cards
+  9: 9, // badges
+  14: 14, // buttons, fields
+  18: 18, // cards
+  26: 26, // sheets
 } as const;
 
 export const spacing = {
@@ -40,40 +40,34 @@ export const spacing = {
   32: 32,
 } as const;
 
-// scale: 16 base, each step about 1.125 times the last
 export const typography = {
-  // one per screen
   headline: {
-    fontFamily: "Mansalva_400Regular",
-    fontSize: 32,
-    lineHeight: 40,
+    fontFamily: "Figtree_700Bold",
+    fontSize: 26,
+    lineHeight: 32,
   },
-  // short tags, timeline labels
   note: {
-    fontFamily: "Mansalva_400Regular",
-    fontSize: 20,
-    lineHeight: 28,
+    fontFamily: "Figtree_400Regular",
+    fontSize: 17,
+    lineHeight: 24,
   },
-  // maintenance item names, buttons
   title: {
-    fontFamily: "AveriaSansLibre_700Bold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 16,
     lineHeight: 24,
   },
   body: {
-    fontFamily: "AveriaSansLibre_400Regular",
+    fontFamily: "Figtree_400Regular",
     fontSize: 16,
     lineHeight: 24,
   },
-  // form labels, links, errors
   label: {
-    fontFamily: "AveriaSansLibre_700Bold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 14,
     lineHeight: 20,
   },
-  // dates, hints
   caption: {
-    fontFamily: "AveriaSansLibre_400Regular",
+    fontFamily: "Figtree_400Regular",
     fontSize: 13,
     lineHeight: 18,
   },
