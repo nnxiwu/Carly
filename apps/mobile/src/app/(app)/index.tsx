@@ -1,4 +1,11 @@
-import { Pressable, SectionList, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  SectionList,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
 import { useMaintenanceItems } from "@/api/use-maintenance-items";
@@ -22,20 +29,32 @@ import { StatusBadge } from "@/components/status-badge";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { SymbolView } from "expo-symbols";
 import { TextField } from "@/components/text-field";
+import { NeedsAttentionCard } from "@/components/needs-attention-card";
 import { MaintenanceItemIcon } from "@/components/icons/maintenance-item-icon";
 import { LoadingScreen } from "@/components/screens/loading-screen";
 import { Sheet } from "@/components/sheet";
 import { DateField } from "@/components/date-field";
 import { ServiceLoggedScreen } from "@/components/screens/service-logged-screen";
 
+type Overlay = {
+  type: "log-service-form" | "service-logged-screen";
+  maintenanceItemId: string;
+};
+
 export default function HomeScreen() {
-  const [loggedMaintenanceItemId, setLoggedMaintenanceItemId] = useState<
-    string | null
-  >(null);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const { signOut } = useAuth();
   const { data, isPending, error, refetch, isRefetching } =
     useMaintenanceItems();
   const today = toDateString(new Date());
+
+  function openLogServiceForm(maintenanceItemId: string) {
+    setOverlay({ type: "log-service-form", maintenanceItemId });
+  }
+
+  function openServiceLoggedScreen(maintenanceItemId: string) {
+    setOverlay({ type: "service-logged-screen", maintenanceItemId });
+  }
 
   if (isPending) {
     return <LoadingScreen />;
@@ -56,17 +75,22 @@ export default function HomeScreen() {
     );
   }
 
-  const loggedMaintenanceItem = data.find(
-    (maintenanceItem) => maintenanceItem.id === loggedMaintenanceItemId,
+  const overlayMaintenanceItem = data.find(
+    (maintenanceItem) => maintenanceItem.id === overlay?.maintenanceItemId,
   );
-  if (loggedMaintenanceItem) {
+  if (overlayMaintenanceItem && overlay?.type === "service-logged-screen") {
     return (
       <ServiceLoggedScreen
-        maintenanceItem={loggedMaintenanceItem}
-        onClose={() => setLoggedMaintenanceItemId(null)}
+        maintenanceItem={overlayMaintenanceItem}
+        onClose={() => setOverlay(null)}
       />
     );
   }
+
+  const maintenanceItemGroups = groupMaintenanceItems(data, today);
+  const needsAttentionGroups = maintenanceItemGroups.filter(
+    (group) => group.status === "overdue" || group.status === "due-soon",
+  );
 
   return (
     <ScreenContainer>
@@ -77,7 +101,37 @@ export default function HomeScreen() {
         <SecondaryButton title="Sign out" onPress={() => signOut()} />
       </View>
       <SectionList
-        sections={groupMaintenanceItems(data, today)}
+        sections={maintenanceItemGroups}
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.needsAttention}>
+            <Text style={styles.headline} accessibilityRole="header">
+              {needsAttentionGroups.length
+                ? "Needs a look"
+                : "Nothing due soon"}
+            </Text>
+            {needsAttentionGroups.length > 0 && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.cards}
+                contentContainerStyle={styles.cardsContent}
+              >
+                {needsAttentionGroups
+                  .flatMap((group) => group.data)
+                  .map((maintenanceItem) => (
+                    <NeedsAttentionCard
+                      key={maintenanceItem.id}
+                      maintenanceItem={maintenanceItem}
+                      today={today}
+                      onLogService={openLogServiceForm}
+                    />
+                  ))}
+              </ScrollView>
+            )}
+          </View>
+        }
         keyExtractor={(maintenanceItem) => maintenanceItem.id}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
@@ -97,12 +151,25 @@ export default function HomeScreen() {
           <MaintenanceItemRow
             maintenanceItem={item}
             today={today}
-            onLogged={setLoggedMaintenanceItemId}
+            onLogged={openServiceLoggedScreen}
           />
         )}
         onRefresh={refetch}
         refreshing={isRefetching}
       />
+      <Sheet
+        isOpen={overlay?.type === "log-service-form"}
+        onClose={() => setOverlay(null)}
+      >
+        {overlayMaintenanceItem && (
+          <LogServiceForm
+            maintenanceItem={overlayMaintenanceItem}
+            today={today}
+            onClose={() => setOverlay(null)}
+            onLogged={openServiceLoggedScreen}
+          />
+        )}
+      </Sheet>
     </ScreenContainer>
   );
 }
@@ -332,6 +399,11 @@ const styles = StyleSheet.create({
     gap: spacing[16],
     justifyContent: "center",
   },
+  list: { marginHorizontal: -spacing[16] },
+  listContent: { paddingHorizontal: spacing[16] },
+  needsAttention: { gap: spacing[12] },
+  cards: { marginHorizontal: -spacing[16] },
+  cardsContent: { paddingHorizontal: spacing[16], gap: spacing[12] },
   groupHeader: {
     marginTop: spacing[24],
     marginBottom: spacing[8],
