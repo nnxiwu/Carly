@@ -3,8 +3,7 @@ import { G, Path } from "react-native-svg";
 import { BackWheel } from "@/components/drawings/car/back-wheel";
 import { CarBody } from "@/components/drawings/car/car-body";
 import { CarConditionFrame } from "@/components/drawings/car-conditions/car-condition-frame";
-import { CrackedWindow } from "@/components/drawings/car-conditions/cracked-window";
-import { FlatTyre } from "@/components/drawings/car-conditions/flat-tyre";
+import { FrontWheel } from "@/components/drawings/car/front-wheel";
 import { RoadMarkingLines } from "@/components/drawings/roads/road-markings";
 import { RoofRack } from "@/components/drawings/car/roof-rack";
 import { RoughLines } from "@/components/drawings/rough-lines";
@@ -18,10 +17,9 @@ export function NeedsSomeLoveCar({ width }: NeedsSomeLoveCarProps) {
     <CarConditionFrame width={width}>
       <RoofRack />
       <CarBody />
-      <FlatTyre />
+      <FrontWheel />
       <BackWheel />
       <ThickMud />
-      <CrackedWindow />
       <G transform="translate(206 -54)">
         <RoughLines
           color={colors.drawing.outline}
