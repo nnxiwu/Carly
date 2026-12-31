@@ -5,16 +5,16 @@ Carly is a mobile app that helps everyday drivers look after their car. It remem
 Built with Expo (React Native), Express and Postgres, in TypeScript.
 
 <p>
-  <img src="docs/screenshots/sign-in.png" width="160" alt="Sign in screen with a hand-drawn car logo, and email and password fields" />
-  <img src="docs/screenshots/home.png" width="160" alt="Home screen with overdue brake pads, tyre pressure due soon, and a timeline of the next three months" />
-  <img src="docs/screenshots/item-details.png" width="160" alt="Brake pads details, with a care note and past services" />
-  <img src="docs/screenshots/log-service.png" width="160" alt="Log service sheet for brake pads, with date and notes fields" />
+  <img src="docs/screenshots/sign-in.png" width="160" alt="Sign in screen with a hand-drawn green car, and email and password fields" />
+  <img src="docs/screenshots/home.png" width="160" alt="Home screen with a muddy car that needs some love, and a road showing what's due each month" />
+  <img src="docs/screenshots/item-details.png" width="160" alt="Tyre pressure check details, with a care note and past services" />
+  <img src="docs/screenshots/log-service.png" width="160" alt="Log service sheet for the tyre pressure check, with date and notes fields" />
   <img src="docs/screenshots/after-logging.png" width="160" alt="Confirmation screen saying nice one, with the next due date" />
 </p>
 
 ## Features
 
-- Groups maintenance items by overdue, due soon, OK and unknown
+- Shows what's due over the next 6 months
 - Logs a service with a date and notes, and keeps the full history
 - Records things without a due date, such as fuel, in one tap
 - Explains how to look after each part
