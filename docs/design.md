@@ -16,6 +16,7 @@ Carly is a car maintenance tracker. It records when each part of a car was last 
 ### Phase 2
 
 - Service visits: log several items at once
+- Full service: a kind of visit with its own yearly reminder, instead of an item
 - Km-based intervals
 - Add and edit maintenance items, and edit service records
 - API tests
@@ -68,6 +69,7 @@ The look is described in `docs/brand.md`, and its values are in `apps/mobile/src
 - Forms and confirmations open in the shared `Sheet`, which closes only when the action succeeds or the user cancels.
 - Deleting a service record always asks for confirmation.
 - `DateField` has separate phone and web versions.
+- Drawings are in `components/drawings`, grouped by what they show. Every full-colour car seen from the side is built from the same parts.
 - If a refresh fails, Home keeps showing the data it already has.
 
 ## Authentication

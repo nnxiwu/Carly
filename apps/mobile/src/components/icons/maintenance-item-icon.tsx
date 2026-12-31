@@ -1,4 +1,3 @@
-import { CarIcon } from "./car-icon";
 import {
   BatteryIcon,
   BrakeFluidIcon,
@@ -9,9 +8,10 @@ import {
   OilIcon,
   TyreIcon,
   WiperBladesIcon,
+  WrenchIcon,
 } from "./part-icons";
 
-const maintenanceItemIcons: Partial<Record<string, typeof CarIcon>> = {
+const maintenanceItemIcons: Partial<Record<string, typeof WrenchIcon>> = {
   "Brake pads": BrakePadsIcon,
   "Tyre pressure check": TyreIcon,
   "Tyre rotation": TyreIcon,
@@ -36,6 +36,6 @@ export function MaintenanceItemIcon({
   color,
   width,
 }: MaintenanceItemIconProps) {
-  const Icon = maintenanceItemIcons[name] ?? CarIcon;
+  const Icon = maintenanceItemIcons[name] ?? WrenchIcon;
   return <Icon color={color} width={width} />;
 }
