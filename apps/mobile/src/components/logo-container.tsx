@@ -1,17 +1,24 @@
 import { useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { css } from "react-native-reanimated";
 
-import { CarIcon } from "@/components/icons/car-icon";
-import { colors, spacing, typography } from "@/theme/tokens";
+import { CarlyWordmark } from "@/components/drawings/carly-wordmark";
+import { LogoCar } from "@/components/drawings/car/logo-car";
+import { RoadMarkings } from "@/components/drawings/roads/road-markings";
+import { spacing } from "@/theme/tokens";
 
 type LogoContainerProps = { size: "small" | "large" };
+
+const logoWidths = {
+  small: { carWidth: 168, wordmarkWidth: 115 },
+  large: { carWidth: 236, wordmarkWidth: 159 },
+};
 
 export function LogoContainer({ size }: LogoContainerProps) {
   const availableHeight = useRef(Infinity);
   const logoHeight = useRef(0);
   const [hasRoom, setHasRoom] = useState(true);
-  const isLarge = size === "large";
+  const { carWidth, wordmarkWidth } = logoWidths[size];
 
   function updateHasRoom() {
     setHasRoom(availableHeight.current >= logoHeight.current);
@@ -26,19 +33,20 @@ export function LogoContainer({ size }: LogoContainerProps) {
       }}
     >
       <Animated.View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel="Carly"
         style={[styles.logo, transitions.fade, { opacity: hasRoom ? 1 : 0 }]}
         onLayout={(event) => {
           logoHeight.current = event.nativeEvent.layout.height;
           updateHasRoom();
         }}
       >
-        <CarIcon width={isLarge ? 150 : 112} color={colors.brandText} />
-        <Text
-          accessibilityRole="header"
-          style={isLarge ? styles.largeName : styles.smallName}
-        >
-          Carly
-        </Text>
+        <View>
+          <LogoCar width={carWidth} />
+          <RoadMarkings width={carWidth} />
+        </View>
+        <CarlyWordmark width={wordmarkWidth} />
       </Animated.View>
     </View>
   );
@@ -60,16 +68,6 @@ const styles = StyleSheet.create({
   logo: {
     flexShrink: 0,
     alignItems: "center",
-    gap: spacing[8],
-  },
-  smallName: {
-    ...typography.headline,
-    color: colors.brandText,
-  },
-  largeName: {
-    ...typography.headline,
-    fontSize: 44,
-    lineHeight: 52,
-    color: colors.brandText,
+    gap: spacing[4],
   },
 });

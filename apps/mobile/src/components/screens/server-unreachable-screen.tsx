@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { CarIcon } from "@/components/icons/car-icon";
+import { LogoCar } from "@/components/drawings/car/logo-car";
+import { WindingRoad } from "@/components/drawings/roads/winding-road";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenContainer } from "@/components/screen-container";
 import { colors, spacing, typography } from "@/theme/tokens";
@@ -13,7 +14,12 @@ export function ServerUnreachableScreen({
   return (
     <ScreenContainer>
       <View style={styles.content}>
-        <CarIcon width={150} color={colors.brandText} />
+        <View style={styles.scene}>
+          <WindingRoad width={430} />
+          <View style={styles.car}>
+            <LogoCar width={249} />
+          </View>
+        </View>
         <Text accessibilityRole="header" style={styles.headline}>
           Can&apos;t reach the server
         </Text>
@@ -32,6 +38,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing[16],
+  },
+  scene: {
+    width: 390,
+  },
+  car: {
+    position: "absolute",
+    left: 121,
+    top: 9,
   },
   headline: {
     ...typography.headline,
