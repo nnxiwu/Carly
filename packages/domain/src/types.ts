@@ -20,3 +20,6 @@ export type MaintenanceItem = {
 };
 
 export type MaintenanceItemStatus = "ok" | "due-soon" | "overdue" | "unknown";
+
+export type CarCondition =
+  "nothing-logged" | "good" | "fair" | "poor" | "critical";
