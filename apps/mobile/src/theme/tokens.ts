@@ -1,4 +1,4 @@
-import { type Status } from "@carly/domain";
+import { type MaintenanceItemStatus } from "@carly/domain";
 
 export const colors = {
   background: "#FBF7F1",
@@ -21,7 +21,10 @@ export const colors = {
     "due-soon": { text: "#744600", background: "#FCE8BD" },
     ok: { text: "#275E49", background: "#DDEBDD" },
     unknown: { text: "#5A4A44", background: "#EBE1D8" },
-  } satisfies Record<Status, { text: string; background: string }>,
+  } satisfies Record<
+    MaintenanceItemStatus,
+    { text: string; background: string }
+  >,
 
   drawing: {
     outline: "#4E302C",

@@ -1,5 +1,5 @@
 import { colors, radius, spacing, typography } from "@/theme/tokens";
-import { getStatus, type MaintenanceItem } from "@carly/domain";
+import { getMaintenanceItemStatus, type MaintenanceItem } from "@carly/domain";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBadge } from "./status-badge";
 import { MaintenanceItemIcon } from "./icons/maintenance-item-icon";
@@ -16,7 +16,7 @@ export function NeedsAttentionCard({
   today,
   onLogService,
 }: NeedsAttentionCardProps) {
-  const status = getStatus(maintenanceItem, today);
+  const status = getMaintenanceItemStatus(maintenanceItem, today);
   const isOverdue = status === "overdue";
 
   return (

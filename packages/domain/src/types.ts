@@ -19,4 +19,4 @@ export type MaintenanceItem = {
   careNote?: string;
 };
 
-export type Status = "ok" | "due-soon" | "overdue" | "unknown";
+export type MaintenanceItemStatus = "ok" | "due-soon" | "overdue" | "unknown";

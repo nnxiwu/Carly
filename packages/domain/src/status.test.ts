@@ -1,7 +1,7 @@
 import {
   getDueDate,
   getLastDone,
-  getStatus,
+  getMaintenanceItemStatus,
   groupMaintenanceItems,
 } from "./status";
 import type { IntervalRule, MaintenanceItem } from "./types";
@@ -75,44 +75,60 @@ describe("getDueDate", () => {
   });
 });
 
-describe("getStatus", () => {
+describe("getMaintenanceItemStatus", () => {
   // Last done 2025-12-20 with a 12 month interval, so due 2026-12-20.
   const maintenanceItem = makeMaintenanceItem(every12Months, ["2025-12-20"]);
 
   it("returns unknown when there is no history", () => {
-    expect(getStatus(makeMaintenanceItem(every12Months), "2026-01-01")).toBe(
-      "unknown",
-    );
+    expect(
+      getMaintenanceItemStatus(
+        makeMaintenanceItem(every12Months),
+        "2026-01-01",
+      ),
+    ).toBe("unknown");
   });
 
   it("returns null for track-only items, even with history", () => {
     expect(
-      getStatus(makeMaintenanceItem(trackOnly, ["2025-12-20"]), "2026-01-01"),
+      getMaintenanceItemStatus(
+        makeMaintenanceItem(trackOnly, ["2025-12-20"]),
+        "2026-01-01",
+      ),
     ).toBeNull();
   });
 
   it("is ok when the due date is 31 days away", () => {
-    expect(getStatus(maintenanceItem, "2026-11-19")).toBe("ok");
+    expect(getMaintenanceItemStatus(maintenanceItem, "2026-11-19")).toBe("ok");
   });
 
   it("is due soon when the due date is exactly 30 days away", () => {
-    expect(getStatus(maintenanceItem, "2026-11-20")).toBe("due-soon");
+    expect(getMaintenanceItemStatus(maintenanceItem, "2026-11-20")).toBe(
+      "due-soon",
+    );
   });
 
   it("is due soon the day before the due date", () => {
-    expect(getStatus(maintenanceItem, "2026-12-19")).toBe("due-soon");
+    expect(getMaintenanceItemStatus(maintenanceItem, "2026-12-19")).toBe(
+      "due-soon",
+    );
   });
 
   it("is due soon on the due date itself", () => {
-    expect(getStatus(maintenanceItem, "2026-12-20")).toBe("due-soon");
+    expect(getMaintenanceItemStatus(maintenanceItem, "2026-12-20")).toBe(
+      "due-soon",
+    );
   });
 
   it("is overdue the day after the due date", () => {
-    expect(getStatus(maintenanceItem, "2026-12-21")).toBe("overdue");
+    expect(getMaintenanceItemStatus(maintenanceItem, "2026-12-21")).toBe(
+      "overdue",
+    );
   });
 
   it("is overdue well after the due date", () => {
-    expect(getStatus(maintenanceItem, "2027-06-01")).toBe("overdue");
+    expect(getMaintenanceItemStatus(maintenanceItem, "2027-06-01")).toBe(
+      "overdue",
+    );
   });
 });
 

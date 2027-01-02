@@ -5,7 +5,7 @@ import {
   format,
   differenceInCalendarDays,
 } from "date-fns";
-import { type MaintenanceItem, type Status } from "./types";
+import { type MaintenanceItem, type MaintenanceItemStatus } from "./types";
 
 export const DUE_SOON_DAYS = 30;
 
@@ -31,10 +31,10 @@ export function getDueDate(maintenanceItem: MaintenanceItem): string | null {
   return format(dueDate, "yyyy-MM-dd");
 }
 
-export function getStatus(
+export function getMaintenanceItemStatus(
   maintenanceItem: MaintenanceItem,
   today: string,
-): Status | null {
+): MaintenanceItemStatus | null {
   if (maintenanceItem.interval.type === "none") return null;
   const dueDate = getDueDate(maintenanceItem);
   if (!dueDate) return "unknown";
@@ -61,7 +61,8 @@ export function groupMaintenanceItems(
   return GROUP_ORDER.map((status) => ({
     status,
     data: maintenanceItems.filter(
-      (maintenanceItem) => getStatus(maintenanceItem, today) === status,
+      (maintenanceItem) =>
+        getMaintenanceItemStatus(maintenanceItem, today) === status,
     ),
   })).filter((group) => group.data.length > 0);
 }

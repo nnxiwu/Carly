@@ -1,11 +1,11 @@
-import { type Status } from "@carly/domain";
+import { type MaintenanceItemStatus } from "@carly/domain";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
 const statusDisplay: Record<
-  Status,
+  MaintenanceItemStatus,
   { label: string; icon: SymbolViewProps["name"] }
 > = {
   overdue: {
@@ -34,7 +34,7 @@ const statusDisplay: Record<
   },
 };
 
-type StatusBadgeProps = { status: Status };
+type StatusBadgeProps = { status: MaintenanceItemStatus };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   const { label, icon } = statusDisplay[status];
